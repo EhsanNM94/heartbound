@@ -1,0 +1,11 @@
+import type { ImageSourcePropType } from 'react-native';
+import type { ImageKey } from './data/types';
+
+// Portraits exported from the Figma file.
+export const images: Record<ImageKey, ImageSourcePropType> = {
+  alex: require('../assets/images/alex.png'),
+  sam: require('../assets/images/sam.png'),
+  leo: require('../assets/images/leo.png'),
+  leoWide: require('../assets/images/leo-wide.png'),
+  cat: require('../assets/images/cat.png'),
+};
