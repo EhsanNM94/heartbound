@@ -12,6 +12,9 @@ export const colors = {
   lavender: '#98a3f3',
   coral: '#fb7185',
   disabled: '#e5e5e8',
+  disabledText: '#8e8e96',
+  /** Light rule for form controls (inputs, choices, menu rows). Ink outlines are for buttons only. */
+  field: '#d4d4d8',
   navInactive: '#d4d4d8',
 } as const;
 

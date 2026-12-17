@@ -60,7 +60,16 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
           {!!block.body && <Text style={[type.body, { color: dark ? colors.white : colors.black }]}>{block.body}</Text>}
         </View>
       );
-      return block.to ? <Pressable onPress={() => go(block.to)}>{content}</Pressable> : content;
+      if (!block.to) return content;
+      return (
+        <Pressable onPress={() => go(block.to)} accessibilityRole="button">
+          {({ pressed }) => (
+            <Raised pressed={pressed} radius={radius[20]} style={{ borderRadius: radius[20], overflow: 'hidden' }}>
+              {content}
+            </Raised>
+          )}
+        </Pressable>
+      );
     }
 
     case 'tags':
@@ -73,7 +82,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       );
 
     case 'button':
-      return <Button label={block.label} variant={block.variant} onPress={() => go(block.to)} />;
+      return <Button label={block.label} variant={block.variant} note={block.note} onPress={() => go(block.to)} />;
 
     case 'buttonRow':
       return (
@@ -92,7 +101,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
           accessibilityState={{ checked: block.checked }}
           style={({ pressed }) => [
             styles.option,
-            { backgroundColor: block.tone ? boxBg[block.tone] : colors.white },
+            block.checked && styles.optionChecked,
             pressed && { opacity: 0.7 },
           ]}
         >
@@ -119,12 +128,14 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       return (
         <View style={styles.wrapRow}>
           {block.items.map((i) => (
-            <Pressable key={i.label} onPress={() => go(i.to)} accessibilityRole="button" accessibilityLabel={`Rate ${i.label}`}>
-              {({ pressed }) => (
-                <Raised radius={radius.pill} offset={3} pressed={pressed} style={styles.scaleDot}>
-                  <Text style={[type.labelSmall, { color: colors.black }]}>{i.label}</Text>
-                </Raised>
-              )}
+            <Pressable
+              key={i.label}
+              onPress={() => go(i.to)}
+              accessibilityRole="radio"
+              accessibilityLabel={`Rate ${i.label}`}
+              style={({ pressed }) => [styles.scaleDot, pressed && { backgroundColor: colors.lavender, borderColor: colors.black }]}
+            >
+              <Text style={[type.labelSmall, { color: colors.black }]}>{i.label}</Text>
             </Pressable>
           ))}
         </View>
@@ -159,7 +170,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       const them = block.from === 'them';
       return (
         <View style={[styles.bubble, them ? styles.bubbleThem : styles.bubbleYou]}>
-          {!!block.name && <Text style={[type.caption, { color: colors.muted }]}>{block.name}</Text>}
+          {!!block.name && <Text style={[type.caption, { color: colors.muted, textAlign: them ? 'left' : 'right' }]}>{block.name}</Text>}
           <Text style={[type.body, { color: colors.black }]}>{block.text}</Text>
         </View>
       );
@@ -222,7 +233,12 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
         <View style={styles.bingo}>
           {block.items.map((item) => (
             <View key={item} style={styles.bingoCell}>
-              <Text style={[type.caption, { fontFamily: fonts.bold, color: colors.black }]}>{item}</Text>
+              <View style={{ flexShrink: 0 }}>
+                <Icon name="check" size={14} strokeWidth={2.8} />
+              </View>
+              <Text style={[type.caption, { fontFamily: fonts.bold, fontSize: 10.5, color: colors.black }]} numberOfLines={2}>
+                {item}
+              </Text>
             </View>
           ))}
         </View>
@@ -317,8 +333,8 @@ function Radio({ label, selected, onPress, style }: { label: string; selected?: 
 
 export function MenuRow({ label, sub, icon, onPress }: { label: string; sub?: string; icon?: React.ComponentProps<typeof Icon>['name']; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.menuRow, sub && { height: 52 }, pressed && { opacity: 0.7 }]}>
-      {icon ? <Icon name={icon} strokeWidth={2} /> : <View style={styles.radio} />}
+    <Pressable onPress={onPress} accessibilityRole="link" style={({ pressed }) => [styles.menuRow, sub && { height: 52 }, pressed && { opacity: 0.7 }]}>
+      {!!icon && <Icon name={icon} strokeWidth={2} />}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[type.label, { color: colors.black }]}>{label}</Text>
         {!!sub && <Text style={[type.caption, { color: colors.muted }]}>{sub}</Text>}
@@ -393,7 +409,8 @@ function ProfileCardBody({ go }: { go: Go }) {
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Image source={images.alex} style={styles.alex} accessibilityLabel="Alex" />
         <View style={{ flex: 1, gap: 4 }}>
-          <Pill label="PREMIUM" />
+          {/* docs/UI_DECISIONS.md "Profile edits": the Premium badge keeps its lavender outline. */}
+          <Pill label="PREMIUM" style={{ backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.lavender }} />
           <Text style={[type.name, { color: colors.black }]}>Alex Morgan, 28</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Icon name="pin" size={14} strokeWidth={2} />
@@ -415,7 +432,7 @@ function ProfileCardBody({ go }: { go: Go }) {
         </View>
       </View>
 
-      <Button label="Discover people" variant="coral" icon="chevron" onPress={() => go('DISCOVER')} style={{ marginTop: 4 }} />
+      <Button label="Discover people" variant="yellow" icon="chevron" onPress={() => go('DISCOVER')} style={{ marginTop: 4 }} />
 
       <View style={styles.divider} />
       <Text style={[type.caption, { color: colors.muted }]}>ACCOUNT & PREFERENCES</Text>
@@ -488,13 +505,13 @@ function ScriptedKeyboard({ go }: { go: Go }) {
       </View>
 
       {survey.complete ? (
-        <Button label="Submit feedback" variant="coral" onPress={() => go('07D')} />
+        <Button label="Submit feedback" variant="yellow" onPress={() => go('07D')} />
       ) : (
         <Pressable onPress={survey.submitTooEarly} accessibilityRole="button" accessibilityState={{ disabled: true }}>
-          <Button label="Submit feedback" variant="disabled" />
+          <Button label="Submit feedback" variant="disabled" note={`Unlocks at ${WORDS_REQUIRED} words.`} />
         </Pressable>
       )}
-      <Button label="Choose a different reason" variant="white" onPress={() => go('07')} />
+      <Button label="Choose a different reason" variant="link" onPress={() => go('07')} />
     </View>
   );
 }
@@ -503,7 +520,7 @@ function ScriptedKeyboard({ go }: { go: Go }) {
 function MissionCard({ go }: { go: Go }) {
   const { restart } = useSession();
   return (
-    <Raised style={styles.mission}>
+    <View style={styles.mission}>
       <Text style={[type.caption, { color: colors.muted }]}>YOUR MISSION</Text>
       <Text style={[type.title, { fontSize: 40, lineHeight: 44, color: colors.black }]} accessibilityRole="header">
         Cancel your{'\n'}subscription.
@@ -527,7 +544,7 @@ function MissionCard({ go }: { go: Go }) {
       </View>
       <Button
         label="Start cancellation"
-        variant="coral"
+        variant="white"
         icon="chevron"
         onPress={() => {
           restart();
@@ -535,18 +552,20 @@ function MissionCard({ go }: { go: Go }) {
         }}
       />
       <Text style={[type.caption, { color: colors.muted }]}>Fictional subscription. No real charges or personal data.</Text>
-    </Raised>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 2, borderColor: colors.black, borderRadius: radius[20], padding: 16, gap: 6 },
+  // Information surfaces are flat: tinted fill, no ink outline, no shadow.
+  box: { borderRadius: radius[20], padding: 16, gap: 6 },
   serif: { fontFamily: fonts.brand, fontSize: 40, lineHeight: 46 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Form controls (choices, inputs, menu rows) use a light rule. Ink outlines are for buttons.
   option: {
     minHeight: 48,
-    borderWidth: 2,
-    borderColor: colors.black,
+    borderWidth: 1.5,
+    borderColor: colors.field,
     borderRadius: radius[12],
     backgroundColor: colors.white,
     paddingHorizontal: 12,
@@ -555,14 +574,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.black, alignItems: 'center', justifyContent: 'center' },
+  optionChecked: { borderColor: colors.black, backgroundColor: colors.pale },
+  checkbox: { width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.black, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.black },
-  scaleDot: { width: 40, height: 40, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  scaleDot: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: colors.field,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   input: {
     minHeight: 48,
-    borderWidth: 2,
-    borderColor: colors.black,
+    borderWidth: 1.5,
+    borderColor: colors.field,
     borderRadius: radius[12],
     backgroundColor: colors.white,
     paddingHorizontal: 14,
@@ -578,16 +607,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  bubble: { borderWidth: 2, borderColor: colors.black, borderRadius: radius[20], paddingHorizontal: 14, paddingVertical: 12, gap: 6, maxWidth: '92%' },
-  bubbleThem: { backgroundColor: colors.yellow, alignSelf: 'flex-start' },
-  bubbleYou: { backgroundColor: colors.white, alignSelf: 'flex-end' },
+  bubble: { borderRadius: radius[20], paddingHorizontal: 14, paddingVertical: 10, gap: 4, maxWidth: '80%' },
+  bubbleThem: { backgroundColor: colors.pale, alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
+  bubbleYou: { backgroundColor: colors.lavender, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   avatarRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20 },
   samPhoto: { width: '100%', aspectRatio: 1, borderRadius: radius[20] },
   menuRow: {
     height: 48,
-    borderWidth: 2,
-    borderColor: colors.black,
+    borderWidth: 1.5,
+    borderColor: colors.field,
     borderRadius: radius[12],
     backgroundColor: colors.white,
     paddingHorizontal: 12,
@@ -595,18 +624,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  kv: { borderWidth: 2, borderColor: colors.black, borderRadius: radius[20], padding: 16, gap: 12 },
+  kv: { backgroundColor: colors.white, borderRadius: radius[20], padding: 16, gap: 12 },
   kvRow: { flexDirection: 'row', gap: 12 },
   bingo: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   bingoCell: {
     width: '31.5%',
     minHeight: 48,
-    borderWidth: 2,
-    borderColor: colors.black,
     borderRadius: radius[12],
     backgroundColor: colors.pale,
     paddingHorizontal: 8,
+    paddingVertical: 8,
     justifyContent: 'center',
+    gap: 3,
   },
   stat: { minHeight: 84, justifyContent: 'center' },
   admirers: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

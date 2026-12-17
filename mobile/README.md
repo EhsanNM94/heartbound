@@ -8,9 +8,10 @@ Nothing in the app is real: no subscription, no charges, no tracking, no network
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+The app lives in the `mobile/` folder of the team repository. You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
+cd mobile
 npm install
 npx expo start
 ```

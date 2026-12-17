@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSession } from '../session';
-import { colors, radius, type } from '../theme';
+import { colors, fonts, radius, type } from '../theme';
 import { useGo } from '../navigation';
 import type { Screen } from '../data/types';
 import { SponsoredCard } from './Ads';
 import { BlockView } from './Blocks';
 import { Shell } from './Shell';
-import { Pill, Raised } from './ui';
+import { Pill } from './ui';
 
 export function ScreenView({ screen }: { screen: Screen }) {
   const go = useGo(screen.id);
@@ -28,14 +28,26 @@ export function ScreenView({ screen }: { screen: Screen }) {
     );
   }
 
+  const [stepNumber, chapter] = (screen.step ?? '').split('·').map((part) => part.trim());
+  const chapterNo = parseInt(stepNumber ?? '', 10);
+  // Steps 01-10 (and the profile) are the cancellation itself; 11-12 are the debrief.
+  const goal = !chapterNo || chapterNo <= 10 ? 'YOUR GOAL · CANCEL YOUR SUBSCRIPTION' : 'DEBRIEF · THE EXPERIENCE IS OVER';
+  // One label above the title at most: a tag, an explicit kicker, or the chapter name.
+  const kicker = screen.pill ? undefined : screen.kicker ?? chapter;
+
   return (
     <Shell screen={screen} go={go}>
-      {!!screen.step && <Text style={[type.caption, styles.step]}>{screen.step}</Text>}
+      <View style={styles.goal} accessibilityRole="summary">
+        <Text style={[type.caption, { fontFamily: fonts.bold, color: colors.lavender, flex: 1 }]} numberOfLines={1}>
+          {goal}
+        </Text>
+        {!!stepNumber && <Text style={[type.caption, { color: colors.muted, fontVariant: ['tabular-nums'] }]}>STEP {stepNumber.replace(/\s+/g, ' ')}</Text>}
+      </View>
 
-      <Raised style={styles.card}>
-        {!!screen.pill && <Pill label={screen.pill} style={{ alignSelf: 'flex-start' }} />}
+      <View style={styles.card}>
+        {!!screen.pill && <Pill label={screen.pill} />}
         <View style={{ gap: 8 }}>
-          {!!screen.kicker && <Text style={[type.caption, { color: colors.muted }]}>{screen.kicker}</Text>}
+          {!!kicker && <Text style={[type.caption, { color: colors.muted }]}>{kicker}</Text>}
           <Text style={[type.title, { color: colors.black }]} accessibilityRole="header">
             {screen.title}
           </Text>
@@ -44,19 +56,21 @@ export function ScreenView({ screen }: { screen: Screen }) {
         {screen.blocks.map((block, i) => (
           <BlockView key={i} block={block} go={go} />
         ))}
-      </Raised>
+      </View>
 
       <SponsoredCard onPress={() => go('AD')} />
 
       <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link" style={styles.exit}>
-        {({ pressed }) => <Text style={[type.caption, { color: colors.white, fontSize: 12 }, pressed && { opacity: 0.5 }]}>Exit experience</Text>}
+        {({ pressed }) => <Text style={[type.small, styles.exitText, pressed && { opacity: 0.5 }]}>Exit experience</Text>}
       </Pressable>
     </Shell>
   );
 }
 
 const styles = StyleSheet.create({
-  step: { color: colors.lavender, paddingHorizontal: 0, marginBottom: -2 },
+  goal: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: -2 },
+  // The screen card is information, not a control: flat paper, no ink outline, no shadow.
   card: { padding: 16, gap: 12, borderRadius: radius[24], backgroundColor: colors.paper },
   exit: { alignSelf: 'center', paddingVertical: 10 },
+  exitText: { color: colors.navInactive, textDecorationLine: 'underline' },
 });

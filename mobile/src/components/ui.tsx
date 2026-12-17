@@ -6,6 +6,9 @@ import { Icon, IconName } from './Icon';
 /**
  * A surface with the Heartbound hard offset shadow (solid black, no blur).
  * Drawn as a sibling view so it looks identical on iOS and Android.
+ *
+ * Design rule: ink outline + hard shadow means "you can tap this". Use Raised
+ * only for buttons and other tappable surfaces. Information goes in <Card>.
  */
 export function Raised({
   children,
@@ -43,14 +46,27 @@ export function Raised({
   );
 }
 
-export type ButtonVariant = 'yellow' | 'coral' | 'white' | 'black' | 'disabled' | 'link';
+/**
+ * A flat information surface: tinted fill, no ink outline, no shadow.
+ * Never tappable, so it must never look like a button.
+ */
+export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
 
-const buttonBg: Record<Exclude<ButtonVariant, 'link'>, string> = {
+/**
+ * Button roles (see docs/UI_DECISIONS.md, "Button colour"):
+ * - yellow: what Heartbound wants from you (stay, pay, upgrade). At most one per screen.
+ * - white: your own way forward (continue, cancel, close).
+ * - link: an underlined text action, for demoted or escape actions.
+ * - disabled: flat and grey, with a reason line saying what unlocks it.
+ * Coral is reserved for warnings and errors and is never a button.
+ */
+export type ButtonVariant = 'yellow' | 'white' | 'disabled' | 'link';
+
+const buttonBg: Record<'yellow' | 'white', string> = {
   yellow: colors.yellow,
-  coral: colors.coral,
   white: colors.white,
-  black: colors.black,
-  disabled: colors.white,
 };
 
 export function Button({
@@ -58,25 +74,32 @@ export function Button({
   onPress,
   variant = 'white',
   icon,
+  note,
   style,
 }: {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
+  /** For a disabled button: the reason line, saying what unlocks it. */
+  note?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   if (variant === 'link') {
     return (
-      <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && { opacity: 0.5 }, style]}>
+      <Pressable onPress={onPress} hitSlop={8} accessibilityRole="link" style={({ pressed }) => [styles.link, pressed && { opacity: 0.5 }, style]}>
         <Text style={styles.linkText}>{label}</Text>
       </Pressable>
     );
   }
   if (variant === 'disabled') {
     return (
-      <View accessibilityRole="button" accessibilityState={{ disabled: true }} style={[styles.disabled, style]}>
-        <Text style={[styles.buttonText, { color: '#a1a1aa' }]}>{label}</Text>
+      <View style={[{ gap: 6 }, style]}>
+        <View accessibilityRole="button" accessibilityState={{ disabled: true }} accessibilityHint={note} style={styles.disabled}>
+          <Icon name="lock" size={16} color={colors.disabledText} strokeWidth={2} />
+          <Text style={[styles.buttonText, { color: colors.disabledText }]}>{label}</Text>
+        </View>
+        {!!note && <Text style={[type.small, { color: colors.muted, textAlign: 'center' }]}>{note}</Text>}
       </View>
     );
   }
@@ -84,18 +107,19 @@ export function Button({
     <Pressable onPress={onPress} accessibilityRole="button" style={style}>
       {({ pressed }) => (
         <Raised radius={radius.pill} pressed={pressed} style={[styles.button, { backgroundColor: buttonBg[variant] }]}>
-          <Text style={[styles.buttonText, variant === 'black' && { color: colors.yellow }]}>{label}</Text>
-          {icon && <Icon name={icon} size={22} color={variant === 'black' ? colors.yellow : colors.black} />}
+          <Text style={styles.buttonText}>{label}</Text>
+          {icon && <Icon name={icon} size={22} color={colors.black} />}
         </Raised>
       )}
     </Pressable>
   );
 }
 
+/** A tag: a filled label with no outline, so it never reads as a button. */
 export function Pill({ label, style, dark }: { label: string; style?: StyleProp<ViewStyle>; dark?: boolean }) {
   return (
     <View style={[styles.pill, dark && { backgroundColor: colors.black }, style]}>
-      <Text style={[type.caption, { color: dark ? colors.yellow : colors.black }]}>{label}</Text>
+      <Text style={[type.caption, { fontFamily: fonts.bold, color: dark ? colors.yellow : colors.black }]}>{label}</Text>
     </View>
   );
 }
@@ -122,22 +146,20 @@ const styles = StyleSheet.create({
   disabled: {
     minHeight: 48,
     marginRight: SHADOW_OFFSET,
-    marginBottom: SHADOW_OFFSET,
     paddingHorizontal: 16,
     borderRadius: radius.pill,
-    borderWidth: 2,
-    borderColor: colors.disabled,
-    backgroundColor: colors.white,
+    backgroundColor: colors.disabled,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
-  link: { alignSelf: 'flex-start', paddingVertical: 6 },
-  linkText: { ...type.small, color: colors.muted },
+  link: { alignSelf: 'center', paddingVertical: 8 },
+  linkText: { ...type.labelSmall, fontFamily: fonts.medium, color: colors.muted, textDecorationLine: 'underline', textAlign: 'center' },
+  card: { borderRadius: radius[20], padding: 16, gap: 6 },
   pill: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.black,
+    backgroundColor: colors.pale,
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 5,

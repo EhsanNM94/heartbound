@@ -34,9 +34,9 @@ export type Block =
   | { t: 'heading'; text: string }
   | { t: 'box'; color: BoxColor; label?: string; title?: string; serif?: boolean; body?: string; to?: Target }
   | { t: 'tags'; items: string[] }
-  | { t: 'button'; label: string; to?: Target; variant: ButtonVariant }
+  | { t: 'button'; label: string; to?: Target; variant: ButtonVariant; note?: string }
   | { t: 'buttonRow'; buttons: { label: string; to: Target; variant: ButtonVariant }[] }
-  | { t: 'check'; label: string; checked: boolean; to: Target; tone?: BoxColor }
+  | { t: 'check'; label: string; checked: boolean; to: Target }
   | { t: 'question'; text: string }
   | { t: 'radio'; label: string; to: Target; selected?: boolean }
   | { t: 'radioRow'; items: { label: string; to: Target }[] }
@@ -70,11 +70,11 @@ export type Crumb = { label: string; to?: ScreenId };
 
 export type Screen = {
   id: ScreenId;
-  /** Step label above the card, e.g. "01 / 12  ·  FIND THE EXIT". */
+  /** Step, e.g. "01 / 12  ·  FIND THE EXIT": the number goes in the goal strip, the chapter name above the title. */
   step?: string;
-  /** Pill at the top of the card, e.g. "HEARTBOUND PREMIUM". */
+  /** Optional tag at the top of the card, e.g. "THE WAY IT SHOULD BE". */
   pill?: string;
-  /** Small caption above the title, e.g. "REASON NOT ACCEPTED". */
+  /** Small caption above the title, e.g. "REASON NOT ACCEPTED". Defaults to the chapter name. */
   kicker?: string;
   title: string;
   subtitle?: string;

@@ -96,7 +96,7 @@ export function SwipeDeck({ go }: { go: Go }) {
           <Text style={[type.label, { color: colors.white }]}>{match.name.split(',')[0]} liked you too.</Text>
           <Text style={[type.body, { color: colors.white }]}>Messaging is a Premium feature. Cancelling now would end this before it starts.</Text>
         </View>
-        <Button label={`Keep Premium and say hi`} variant="coral" onPress={() => go('KEEP')} />
+        <Button label={`Keep Premium and say hi`} variant="yellow" onPress={() => go('KEEP')} />
         <Button label="Keep swiping" variant="link" onPress={() => setMatch(null)} />
       </View>
     );
@@ -174,7 +174,7 @@ function RoundButton({ icon, label, onPress, filled }: { icon: 'x' | 'heart'; la
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       {({ pressed }) => (
-        <Raised radius={radius.pill} offset={3} pressed={pressed} style={[styles.round, { backgroundColor: filled ? colors.coral : colors.white }]}>
+        <Raised radius={radius.pill} offset={3} pressed={pressed} style={[styles.round, { backgroundColor: filled ? colors.yellow : colors.white }]}>
           <Icon name={icon} size={26} strokeWidth={2.6} />
         </Raised>
       )}
@@ -357,7 +357,7 @@ function TypingDots() {
 
 const styles = StyleSheet.create({
   serif: { fontFamily: fonts.brand, fontSize: 36, lineHeight: 42 },
-  box: { borderWidth: 2, borderColor: colors.black, borderRadius: radius[20], padding: 16, gap: 6 },
+  box: { borderRadius: radius[20], padding: 16, gap: 6 },
   deck: { height: 420 },
   card: {
     position: 'absolute',
@@ -389,9 +389,9 @@ const styles = StyleSheet.create({
   onlineDot: { position: 'absolute', right: -1, bottom: -1, width: 11, height: 11, borderRadius: 6, borderWidth: 2, borderColor: colors.black, backgroundColor: '#4ade80' },
   chatBody: { height: 320, backgroundColor: colors.paper },
   system: { color: colors.muted, textAlign: 'center', marginVertical: 2 },
-  bubble: { borderWidth: 2, borderColor: colors.black, borderRadius: radius[20], paddingHorizontal: 14, paddingVertical: 10, maxWidth: '85%' },
-  bubbleThem: { backgroundColor: colors.yellow, alignSelf: 'flex-start', borderBottomLeftRadius: 6 },
-  bubbleYou: { backgroundColor: colors.lavender, alignSelf: 'flex-end', borderBottomRightRadius: 6 },
+  bubble: { borderRadius: radius[20], paddingHorizontal: 14, paddingVertical: 10, maxWidth: '80%' },
+  bubbleThem: { backgroundColor: colors.pale, alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
+  bubbleYou: { backgroundColor: colors.lavender, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   typing: { flexDirection: 'row', gap: 5, paddingVertical: 14 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.black },
   replies: { borderTopWidth: 2, borderColor: colors.black, padding: 10, gap: 8, backgroundColor: colors.white },

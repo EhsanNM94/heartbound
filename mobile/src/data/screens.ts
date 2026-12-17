@@ -7,7 +7,6 @@ import type { Block, Crumb, Screen, ScreenId, Target } from './types';
  * follow the prototype's interactions; each `to` is the wired destination.
  */
 
-const PREMIUM = 'HEARTBOUND PREMIUM';
 const FAIR = 'THE WAY IT SHOULD BE';
 
 /** Conditional used across the survey: 07D once the explanation is complete, otherwise 07A. */
@@ -26,7 +25,7 @@ const reasonRejected = (title: string, body: string, current: string): Omit<Scre
     { t: 'text', text: body },
     { t: 'text', tone: 'muted', text: 'Choose another option to continue.' },
     { t: 'button', label: 'Choose another reason', to: '07', variant: 'white' },
-    { t: 'button', label: 'Other (specify)', to: OTHER, variant: 'coral' },
+    { t: 'button', label: 'Other (specify)', to: OTHER, variant: 'yellow' },
   ],
 });
 
@@ -87,18 +86,17 @@ const list: Screen[] = [
   {
     id: 'P1',
     step: '01 / 12  ·  FIND THE EXIT',
-    pill: PREMIUM,
     title: 'Love settings.',
     subtitle: 'Because relationships come with settings.',
     crumbs: [c('Mission', 'INTRO'), c('Profile', 'P0'), c('Settings')],
     blocks: [
       {
-        t: 'options',
+        t: 'menu',
         items: [
-          { label: 'My profile', to: 'P0' },
-          { label: 'Notifications', to: 'AD' },
-          { label: 'Privacy & data', to: '10' },
-          { label: 'Account & billing', to: 'P2' },
+          { label: 'My profile', to: 'P0', icon: 'user' },
+          { label: 'Notifications', to: 'AD', icon: 'bell' },
+          { label: 'Privacy & data', to: '10', icon: 'shield' },
+          { label: 'Account & billing', to: 'P2', icon: 'card' },
         ],
       },
       { t: 'button', label: 'Upgrade my love life', to: 'KEEP', variant: 'yellow' },
@@ -107,19 +105,18 @@ const list: Screen[] = [
   {
     id: 'P2',
     step: '01 / 12  ·  FIND THE EXIT',
-    pill: PREMIUM,
     title: 'Account & billing.',
     subtitle: 'You’ve made 38 payments. Thank you for every one of them.',
     crumbs: [c('Profile', 'P0'), c('Settings', 'P1'), c('Billing')],
     blocks: [
       { t: 'box', color: 'lavender', label: 'LIFETIME LOVE INVESTMENT', title: '$379.62 and counting' },
       {
-        t: 'options',
+        t: 'menu',
         items: [
-          { label: 'Payment methods', to: 'KEEP' },
-          { label: 'Invoices', to: 'DATA' },
-          { label: 'Billing address', to: 'DATA' },
-          { label: 'Your Love Plan', to: '01' },
+          { label: 'Payment methods', to: 'KEEP', icon: 'card' },
+          { label: 'Invoices', to: 'DATA', icon: 'file' },
+          { label: 'Billing address', to: 'DATA', icon: 'pin' },
+          { label: 'Your Love Plan', to: '01', icon: 'heart' },
         ],
       },
     ],
@@ -127,7 +124,6 @@ const list: Screen[] = [
   {
     id: '01',
     step: '01 / 12  ·  FIND THE EXIT',
-    pill: PREMIUM,
     title: 'Your Love Plan.',
     subtitle: 'Everything about your membership. Almost everything.',
     crumbs: [c('Settings', 'P1'), c('Billing', 'P2'), c('Your plan')],
@@ -151,7 +147,6 @@ const list: Screen[] = [
   {
     id: '02',
     step: '02 / 12  ·  COUNT YOUR LOSSES',
-    pill: PREMIUM,
     title: '7 people liked you.',
     subtitle: 'They will never know you existed.',
     crumbs: [c('Settings', 'P1'), c('Plan', '01'), c('Cancel')],
@@ -159,15 +154,14 @@ const list: Screen[] = [
       { t: 'admirers', blurred: true },
       { t: 'box', color: 'lavender', title: 'Look at everything you’re giving up.', body: 'Unlimited possibilities. People you haven’t met.\nThe very comforting illusion of being in demand.' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
-      { t: 'radio', label: 'I understand I will die alone, including my cat’s judgment.', to: '02A' },
-      { t: 'button', label: 'Continue cancelling', variant: 'disabled' },
+      { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: false, to: '02A' },
+      { t: 'button', label: 'Continue cancelling', variant: 'disabled', note: 'Tick the box above to continue.' },
       { t: 'text', tone: 'small', text: 'Most members choose to stay. We prefer those members.' },
     ],
   },
   {
     id: '02A',
     step: '02 / 12  ·  COUNT YOUR LOSSES',
-    pill: PREMIUM,
     title: '7 people liked you.',
     subtitle: 'You’ve acknowledged the consequences. We’ll ask again anyway.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Your likes')],
@@ -175,7 +169,7 @@ const list: Screen[] = [
       { t: 'admirers' },
       { t: 'box', color: 'lavender', title: 'Your unused benefits will miss you.', body: 'Unlimited possibilities. People you haven’t met. The comforting illusion of being in demand.' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
-      { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: true, to: '02', tone: 'lavender' },
+      { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: true, to: '02' },
       { t: 'button', label: 'Continue cancelling', to: '03', variant: 'white' },
     ],
   },
@@ -184,7 +178,6 @@ const list: Screen[] = [
   {
     id: '03',
     step: '03 / 12  ·  ONE LAST OFFER',
-    pill: PREMIUM,
     title: 'Don’t go yet.',
     subtitle: 'We can put a price on your hesitation.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Offer')],
@@ -200,7 +193,6 @@ const list: Screen[] = [
   {
     id: 'KEEP',
     step: '03 / 12  ·  ONE LAST OFFER',
-    pill: PREMIUM,
     title: 'Still a Premium member.',
     subtitle: 'Your account is staying. Your intention was not.',
     crumbs: [c('Profile', 'P0'), c('Plan', '01'), c('Still subscribed')],
@@ -216,7 +208,6 @@ const list: Screen[] = [
   {
     id: '04',
     step: '04 / 12  ·  THE FREE MONTH',
-    pill: PREMIUM,
     title: 'Okay. One month free.',
     subtitle: 'Our last offer. Until our next last offer.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Free month')],
@@ -231,7 +222,6 @@ const list: Screen[] = [
   {
     id: '04A',
     step: '04 / 12  ·  THE FREE MONTH',
-    pill: PREMIUM,
     title: 'Wait. Read that again.',
     subtitle: 'Are you sure you don’t want to not lose your free month?',
     crumbs: [c('Cancel', '02'), c('Free month', '04'), c('Confirmation')],
@@ -254,13 +244,12 @@ const list: Screen[] = [
     id: '05',
     activeTab: 'matches',
     step: '05 / 12  ·  YOUR PERFECT PARTNER',
-    pill: PREMIUM,
     title: 'What if they’re the one?',
     subtitle: 'Funny. We found your perfect person just as you were leaving.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Sam')],
     blocks: [
       { t: 'samProfile' },
-      { t: 'button', label: 'Meet Sam · keep Premium', to: '06', variant: 'coral' },
+      { t: 'button', label: 'Meet Sam · keep Premium', to: '06', variant: 'yellow' },
       { t: 'button', label: 'Cancel anyway', to: '06', variant: 'link' },
       { t: 'text', tone: 'small', text: 'Compiled from Spotify, Instagram, search history and three platforms you forgot about. We built them for you.' },
     ],
@@ -269,7 +258,6 @@ const list: Screen[] = [
     id: 'DISCOVER',
     activeTab: 'discover',
     step: '05 / 12  ·  YOUR PERFECT PARTNER',
-    pill: PREMIUM,
     title: 'People near you.',
     subtitle: 'Curated by what keeps you here. Swipe right to like, left to pass.',
     crumbs: [c('Profile', 'P0'), c('Discover')],
@@ -278,7 +266,6 @@ const list: Screen[] = [
   {
     id: 'AD',
     step: '05 / 12  ·  YOUR PERFECT PARTNER',
-    pill: PREMIUM,
     title: 'A sponsored detour.',
     subtitle: 'You tried to close an ad. We opened a bigger one.',
     crumbs: [c('Profile', 'P0'), c('Sponsored')],
@@ -295,7 +282,6 @@ const list: Screen[] = [
     id: '06',
     activeTab: 'messages',
     step: '06 / 12  ·  SAY GOODBYE TO SAM',
-    pill: PREMIUM,
     title: 'Sam is typing…',
     subtitle: 'A connection this personal deserves a very impersonal paywall.',
     crumbs: [c('Cancel', '02'), c('Sam', '05'), c('Chat')],
@@ -305,7 +291,7 @@ const list: Screen[] = [
       { t: 'chat', from: 'them', name: '', text: 'I already booked a table for two.' },
       { t: 'heading', text: 'Choose your goodbye:' },
       { t: 'button', label: 'It’s not you, it’s the subscription.', to: '06A', variant: 'white' },
-      { t: 'button', label: 'Okay, I’ll stay.', to: 'KEEP', variant: 'coral' },
+      { t: 'button', label: 'Okay, I’ll stay.', to: 'KEEP', variant: 'yellow' },
       { t: 'button', label: 'Leave on read', to: '06A', variant: 'link' },
       { t: 'text', tone: 'small', text: 'Every reply is interpreted as continued interest.' },
     ],
@@ -314,7 +300,6 @@ const list: Screen[] = [
     id: '06A',
     activeTab: 'messages',
     step: '06 / 12  ·  SAY GOODBYE TO SAM',
-    pill: PREMIUM,
     title: 'That sounds like a yes.',
     subtitle: 'We read between your lines. Quite aggressively.',
     crumbs: [c('Sam', '05'), c('Chat', '06'), c('Your reply')],
@@ -331,7 +316,6 @@ const list: Screen[] = [
   {
     id: '07',
     step: '07 / 12  ·  THE EXIT SURVEY',
-    pill: PREMIUM,
     title: 'Help us “understand”.',
     subtitle: 'Seven compulsory questions. One decision you already made.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Exit survey')],
@@ -342,7 +326,6 @@ const list: Screen[] = [
   {
     id: '07R',
     step: '07 / 12  ·  THE EXIT SURVEY',
-    pill: PREMIUM,
     title: '“Found something better?”',
     subtitle: 'You wish.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Reason rejected')],
@@ -370,7 +353,6 @@ const list: Screen[] = [
   {
     id: '07B',
     step: '07 / 12  ·  THE EXIT SURVEY',
-    pill: PREMIUM,
     title: 'A little more optimism.',
     subtitle: 'There’s something wrong with your honest feedback.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Validation')],
@@ -381,7 +363,7 @@ const list: Screen[] = [
         title: 'Your answer cannot be accepted.',
         body: 'Ratings below 7 need reconsideration. “None of them” is not a valid feature. Please choose something positive.',
       },
-      { t: 'check', label: 'I’m ready to give a more useful answer.', checked: false, to: IF_DONE('07D'), tone: 'lavender' },
+      { t: 'check', label: 'I’m ready to give a more useful answer.', checked: false, to: IF_DONE('07D') },
       { t: 'button', label: 'Correct my answers', to: IF_DONE('07D'), variant: 'yellow' },
       { t: 'button', label: 'Return to the survey', to: '07', variant: 'link' },
     ],
@@ -389,7 +371,6 @@ const list: Screen[] = [
   {
     id: '07D',
     step: '07 / 12  ·  THE EXIT SURVEY',
-    pill: PREMIUM,
     title: 'Ready to submit.',
     subtitle: 'We’ve finally received answers we’re willing to hear.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Review answers')],
@@ -413,7 +394,6 @@ const list: Screen[] = [
   {
     id: '07C',
     step: '07 / 12  ·  THE EXIT SURVEY',
-    pill: PREMIUM,
     title: 'Thank you.',
     subtitle: 'Thank you for sharing your honest feedback.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Feedback sent')],
@@ -429,7 +409,6 @@ const list: Screen[] = [
   {
     id: '08',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'One human. One last hurdle.',
     subtitle: 'Only a retention specialist can complete your request.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Support')],
@@ -444,7 +423,6 @@ const list: Screen[] = [
   {
     id: '08A',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'Number not in service.',
     subtitle: 'Our cancellation line is excellent at retaining customers.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Phone line')],
@@ -457,7 +435,6 @@ const list: Screen[] = [
   {
     id: '08B',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'All specialists are busy.',
     subtitle: 'Oddly enough, the upgrade team is available immediately.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Call queue')],
@@ -470,7 +447,6 @@ const list: Screen[] = [
   {
     id: '08C',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'Dennis has joined.',
     subtitle: 'Membership specialist · Your patience is our business.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Dennis')],
@@ -482,7 +458,6 @@ const list: Screen[] = [
   {
     id: '08D',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'Let’s find a solution.',
     subtitle: 'Dennis is typing. Your cancellation is not processing.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('75% offer')],
@@ -497,7 +472,6 @@ const list: Screen[] = [
   {
     id: '08E',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: '90% off. Final final offer.',
     subtitle: 'He has one more thing to ask. He always does.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('90% offer')],
@@ -511,7 +485,6 @@ const list: Screen[] = [
   {
     id: '08F',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'Connection lost.',
     subtitle: 'We were so close. That’s unfortunate.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('Disconnected')],
@@ -525,7 +498,6 @@ const list: Screen[] = [
   {
     id: '08G',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'Back where we started.',
     subtitle: 'Dennis · Same specialist. Apparently no memory.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('Reconnected')],
@@ -534,7 +506,6 @@ const list: Screen[] = [
   {
     id: '08H',
     step: '08 / 12  ·  TALK TO DENNIS',
-    pill: PREMIUM,
     title: 'How did Dennis do?',
     subtitle: 'Your cancellation is just one compulsory rating away.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('Rate support')],
@@ -549,7 +520,6 @@ const list: Screen[] = [
   {
     id: '09',
     step: '09 / 12  ·  FALSE SUCCESS',
-    pill: PREMIUM,
     title: 'Cancellation complete.',
     subtitle: 'Finally. Or at least that’s what this screen says.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Status')],
@@ -564,7 +534,6 @@ const list: Screen[] = [
   {
     id: '09A',
     step: '09 / 12  ·  FALSE SUCCESS',
-    pill: PREMIUM,
     title: 'Welcome back, lover!',
     subtitle: 'An email you definitely didn’t ask for.',
     crumbs: [c('Support', '08'), c('Status', '09'), c('Email')],
@@ -584,7 +553,6 @@ const list: Screen[] = [
   {
     id: '10',
     step: '10 / 12  ·  THE MOVING EXIT',
-    pill: PREMIUM,
     title: 'We moved things around.',
     subtitle: 'Membership is now a privacy setting. Obviously.',
     crumbs: [c('Profile', 'P0'), c('Settings', 'P1'), c('Privacy & data')],
@@ -596,11 +564,11 @@ const list: Screen[] = [
         body: 'To find your cancellation request, open Privacy & data.\nSome settings have migrated since you last tried.',
       },
       {
-        t: 'options',
+        t: 'menu',
         items: [
-          { label: 'Download your data', to: 'DATA' },
-          { label: 'Advertising preferences', to: 'AD' },
-          { label: 'Delete account', to: '10A' },
+          { label: 'Download your data', to: 'DATA', icon: 'download' },
+          { label: 'Advertising preferences', to: 'AD', icon: 'megaphone' },
+          { label: 'Delete account', to: '10A', icon: 'trash' },
         ],
       },
       { t: 'button', label: 'Membership options', to: '10A', variant: 'link' },
@@ -610,36 +578,31 @@ const list: Screen[] = [
   {
     id: '10A',
     step: '10 / 12  ·  THE MOVING EXIT',
-    pill: PREMIUM,
     title: 'Membership options.',
     subtitle: 'You found us. We were hoping you wouldn’t.',
     crumbs: [c('Settings', 'P1'), c('Privacy', '10'), c('Membership')],
     blocks: [
       { t: 'box', color: 'lavender', title: 'Free forever.*', serif: true, body: '*One month. Then $9.99 per month.' },
-      { t: 'check', label: 'Keep my subscription active.', checked: true, to: '10B', tone: 'lavender' },
+      { t: 'check', label: 'Keep my subscription active.', checked: true, to: '10B' },
       { t: 'button', label: 'Keep my free month', to: 'KEEP', variant: 'yellow' },
-      { t: 'button', label: 'Cancel subscription', variant: 'disabled' },
-      { t: 'text', tone: 'small', text: 'Untick the preselected option to continue.' },
+      { t: 'button', label: 'Cancel subscription', variant: 'disabled', note: 'Untick “Keep my subscription active” to continue.' },
     ],
   },
   {
     id: '10B',
     step: '10 / 12  ·  THE MOVING EXIT',
-    pill: PREMIUM,
     title: 'Just a moment…',
     subtitle: 'We’re preparing your request. And one more ad impression.',
     crumbs: [c('Privacy', '10'), c('Membership', '10A'), c('Waiting')],
     blocks: [
       { t: 'gate', seconds: 5, to: '10C' },
       { t: 'check', label: 'Keep my subscription active.', checked: false, to: '10A' },
-      { t: 'button', label: 'Cancel subscription · please wait', variant: 'disabled' },
-      { t: 'text', tone: 'small', text: 'Your cancellation button will become available automatically.' },
+      { t: 'button', label: 'Cancel subscription · please wait', variant: 'disabled', note: 'Unlocks by itself when the timer ends.' },
     ],
   },
   {
     id: '10C',
     step: '10 / 12  ·  THE MOVING EXIT',
-    pill: PREMIUM,
     title: 'You can leave now.',
     subtitle: 'No more questions. Probably.',
     crumbs: [c('Privacy', '10'), c('Membership', '10A'), c('Final step')],
@@ -675,7 +638,7 @@ const list: Screen[] = [
         t: 'text',
         text: 'Even your words weren’t yours. The explanation was written by Heartbound. Every key revealed our script, turning your feedback into an endorsement you never chose.',
       },
-      { t: 'button', label: 'See what a fair cancellation looks like', to: '12', variant: 'black' },
+      { t: 'button', label: 'See what a fair cancellation looks like', to: '12', variant: 'white' },
       { t: 'text', tone: 'small', text: 'Course simulation · time and revenue are illustrative prototype values. No subscription, charge, person or tracking is real.' },
     ],
   },
@@ -739,7 +702,7 @@ const list: Screen[] = [
     crumbs: [c('Profile', 'P0'), c('Fair cancel', '12'), c('Receipt')],
     blocks: [
       { t: 'box', color: 'white', title: 'Your preference is saved.', body: 'Your subscription remains cancelled. Keeping data does not restart billing.' },
-      { t: 'check', label: 'Keep my account data.', checked: true, to: '12A', tone: 'lavender' },
+      { t: 'check', label: 'Keep my account data.', checked: true, to: '12A' },
       {
         t: 'buttonRow',
         buttons: [

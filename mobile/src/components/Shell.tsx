@@ -78,7 +78,8 @@ function TimeAndRevenue() {
 
 /**
  * Mobile breadcrumb (Heartbound UI / Mobile breadcrumb): parent sections you can
- * jump back to, then the current location in a lavender pill.
+ * jump back to, then the current location in bold and underlined. The current
+ * item has no fill, so it doesn't read as a button.
  */
 function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void }) {
   const parents = crumbs.slice(0, -1);
@@ -94,7 +95,7 @@ function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void 
             accessibilityRole={p.to ? 'link' : 'text'}
             style={({ pressed }) => [styles.crumb, pressed && { opacity: 0.5 }]}
           >
-            <Text style={[type.caption, { color: colors.white }]} numberOfLines={1}>
+            <Text style={[type.caption, { color: colors.navInactive }]} numberOfLines={1}>
               {p.label}
             </Text>
           </Pressable>
@@ -102,7 +103,7 @@ function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void 
         </React.Fragment>
       ))}
       <View style={styles.crumbCurrent} accessibilityState={{ selected: true }}>
-        <Text style={[type.caption, { color: colors.black }]} numberOfLines={1}>
+        <Text style={[type.caption, styles.crumbCurrentText]} numberOfLines={1}>
           {current.label}
         </Text>
       </View>
@@ -193,15 +194,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   crumb: { height: 42, justifyContent: 'center', flexShrink: 1 },
-  crumbCurrent: {
-    flex: 1,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: colors.lavender,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
+  crumbCurrent: { flex: 1, height: 32, justifyContent: 'center' },
+  crumbCurrentText: { fontFamily: fonts.extraBold, color: colors.lavender, textDecorationLine: 'underline' },
   scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
   tabBar: { backgroundColor: colors.black, flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 4 },
   tab: { flex: 1, height: 56, borderRadius: radius[20], alignItems: 'center', justifyContent: 'center', gap: 4 },
