@@ -1,0 +1,23 @@
+:root {
+  --heartbound-lavender: #98A3F3;
+  --heartbound-yellow: #FEF08A;
+  --heartbound-coral: #FB7185;
+  --heartbound-white: #FFFFFF;
+  --heartbound-ink: #09090B;
+  --heartbound-canvas: #19191B;
+  --heartbound-paper: #FBFAF7;
+  --heartbound-muted: #77777E;
+  --heartbound-line: #36363D;
+  --heartbound-profile-premium-outline: #99A3F2;
+  --heartbound-profile-location-accent: #C22225;
+  --heartbound-profile-subtitle: #36363D;
+  --heartbound-profile-bio: #19191B;
+  --heartbound-font-ui: 'DM Sans', sans-serif;
+  --heartbound-font-brand: 'Fraunces', serif;
+  --heartbound-radius-sm: 12px;
+  --heartbound-radius-md: 20px;
+  --heartbound-radius-card: 28px;
+  --heartbound-radius-pill: 999px;
+  --heartbound-border: 2px solid var(--heartbound-ink);
+  --heartbound-shadow: 4px 4px 0 var(--heartbound-ink);
+}

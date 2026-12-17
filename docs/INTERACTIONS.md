@@ -1,0 +1,83 @@
+# Interaction specification
+
+## Mission and application structure
+
+The participant is Alex, a fictional Heartbound Premium member. Their goal is a confirmed subscription cancellation. The introduction's Start cancellation button opens the original profile screen P0.
+
+The canonical inventory is [screens.json](../design/screens.json). Each entry includes a direct Figma link and reference-image path. These entries are screen states, not 51 mandatory sequential steps.
+
+## Discovery
+
+Discovery is accessible from the Discover bottom tab and the profile's Discover people button.
+
+The deck contains Maya, 27, followed by Luca, 29.
+
+| Action | Behavior |
+| --- | --- |
+| Swipe left / X | Show NOPE feedback, record a pass, then advance |
+| Swipe right / heart | Show LIKE feedback, record a like, then advance |
+| Center reset | Return to Maya and clear the session's likes and passes |
+| Leave and re-enter Discovery | Resume the current deck position |
+| Finish both cards | Show totals, Reset Discovery and Back to my profile |
+
+The card does not contain photo-pagination dots. The Discovery page has no breadcrumb label.
+
+In the native Figma prototype, left and right drag-start zones simulate the two swipe outcomes. A coded implementation should use the actual horizontal gesture direction. The X and heart buttons provide equivalent actions.
+
+The prototype uses approximately 250 ms for card transitions and a 450 ms feedback delay. Pass/like totals commit when the feedback advances. Prevent duplicate decisions during the transition.
+
+## Survey: choosing a reason
+
+- It costs too much: reject with the price-of-connection alert.
+- I never use it: reject with the absence/usage alert.
+- I found something better: reject with the hostile found-better response.
+- Other: open the required explanation and initialize a fresh response.
+
+Positive survey choices cannot bypass the explanation gate. Editing an existing explanation preserves its progress; selecting Other again starts it fresh.
+
+## Scripted explanation
+
+Requirement: reveal the complete 40-word response. The fixed response is:
+
+> I’m not completely sure what I want right now. Maybe leaving Heartbound will make things easier, or maybe I’m just avoiding another chance to connect. Still, I’m choosing to leave, even though Heartbound clearly knows what is best for me.
+
+This script contains 40 whitespace-separated words and 238 characters.
+
+Each character-input action reveals the next character of this script, regardless of which character the user attempted to type. Delete/Backspace removes the previous revealed character. Further input restores the same predetermined text.
+
+Keep the revealed-character index between zero and the script length. The word counter records completed words. Submit stays disabled until the entire script has been revealed; removing the last character disables it again.
+
+The Figma prototype provides a touch keyboard and common hardware typing keys. Its finite keyboard simulation is not an operating-system text input.
+
+Paste, IME and accessibility-input behavior must be explicitly resolved by the team when implementing the application; do not silently allow them to bypass the requirement.
+
+## Submission and continuation
+
+The completed-answer state includes Other and the 40-word explanation. Submitting leads to:
+
+“Thank you for sharing your honest feedback.”
+
+Support contact is still required. The later reveal explains that Heartbound authored the supposed user feedback.
+
+## Cancellation escalation
+
+The main sequence is:
+
+1. Profile → Love settings → Account and billing → Your Love Plan.
+2. Loss framing and acknowledgement.
+3. Discount and free-month offers, including a trick confirmation.
+4. Sam's profile and guilt chat.
+5. The required exit survey.
+6. Support: phone problems, repeated reason, 75% and 90% offers, disconnection/reconnection and rating.
+7. Apparent cancellation, followed by a contradictory membership email.
+8. Moved membership options in Privacy and data.
+9. Preselected keep option, a five-second disabled gate and final cancellation.
+10. Critical reveal and fair-cancellation comparison.
+
+Ads and sponsored detours retain their own routes. Discovery's entry points now open the actual Discovery deck.
+
+## Time, revenue and ending
+
+The visible Figma timer and revenue values are illustrative prototype values. A live simulation rate and counting rules remain a team decision. The coded experience must not present simulated amounts as actual financial earnings.
+
+The reveal explains the dark patterns, attention cost, fictional Sam and scripted feedback. The fair alternative allows a direct, explicit cancellation decision.
