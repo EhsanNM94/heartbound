@@ -76,6 +76,20 @@ The main sequence is:
 
 Ads and sponsored detours retain their own routes. Discovery's entry points now open the actual Discovery deck.
 
+## Deliberate tricks versus defects
+
+These are intentional critical-design behaviors in the mobile app, not bugs:
+
+- The yellow button always serves Heartbound (stay, pay, upgrade); the user's own way forward is the white button or a smaller underlined link.
+- Escape actions such as "No thanks, I enjoy being single and sad." and "Cancel anyway" are demoted to links (confirmshaming), but they stay visible and tappable.
+- "Continue cancelling" (02), "Cancel subscription" (10A) and the waiting state (10B) are disabled on purpose; each shows a reason line saying what unlocks it.
+- 04A's Yes/No buttons look identical on purpose (trick question).
+- 10A's "Keep my subscription active" box is preselected on purpose.
+- Any survey answer Heartbound dislikes is rejected and routed back; "Other (specify)" is the yellow option on the rejection screens because it leads into the 40-word script.
+- The 09 success screen is a false success; 09A contradicts it.
+
+Anything else that looks like a button but isn't, or a control without a clear purpose, is a defect.
+
 ## Time, revenue and ending
 
 The visible Figma timer and revenue values are illustrative prototype values. A live simulation rate and counting rules remain a team decision. The coded experience must not present simulated amounts as actual financial earnings.

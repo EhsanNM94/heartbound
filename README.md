@@ -29,8 +29,9 @@ The Figma file contains the editable layers, reusable components and prototype c
 | docs/UI_DECISIONS.md | Accepted UI decisions and pending decisions |
 | docs/COLLABORATION.md | Branch, pull-request and design handoff workflow |
 | AGENTS.md / CLAUDE.md | Project context for coding assistants |
+| mobile/ | The mobile app (Expo + React Native + TypeScript). See mobile/README.md to run it |
 
-This initial handoff contains design references and specifications. The teammate's current Claude application source has not been supplied here; add that implementation to this repository before documenting install, run or build commands. No framework or package manager is prescribed by this handoff.
+The design references and specifications above are the handoff. The application source lives in `mobile/` (Expo, npm); its install, run and check commands are in mobile/README.md. The app is mobile-only; there is no desktop version.
 
 ## Current experience
 
