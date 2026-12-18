@@ -15,4 +15,8 @@ export const images: Record<ImageKey, ImageSourcePropType> = {
   // Discovery card crops (faces kept in frame).
   samCard: require('../assets/images/sam-card.jpg'),
   leoCard: require('../assets/images/leo-card.jpg'),
+  // Photos supplied by Anastasia (2026-12-18).
+  sofiaCard: require('../assets/images/sofia-card.jpg'),
+  elenaCard: require('../assets/images/elena-card.jpg'),
+  jonasCard: require('../assets/images/jonas-card.jpg'),
 };

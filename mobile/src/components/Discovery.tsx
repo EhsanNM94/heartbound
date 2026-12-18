@@ -10,7 +10,8 @@ type Go = (to: Target | undefined) => void;
 
 /*
  * Discovery (Figma D0 · D0P · D0L · D1 · D1P · D1L · DE): the demo deck. Figma
- * has Maya then Luca; Sam and Leo were added after them (Anastasia, 2026-12-18).
+ * has Maya then Luca; Sofia, Sam, Elena, Jonas and Leo were added after them
+ * (Anastasia, 2026-12-18).
  * Nina and Jules exist only as small inbox thumbnails, too low-res for a card. Drag left or tap ✕ to pass, drag right or tap ♥ to like,
  * reset in the middle. After the last card the deck shows its completion state.
  * Progress is kept for the session, so the Discover tab returns to where you
@@ -22,7 +23,10 @@ type Person = { name: string; image: ImageKey; distance: string; bio: string; ta
 const PEOPLE: Person[] = [
   { name: 'Maya, 27', image: 'maya', distance: '2 km away', bio: 'Coffee walks, bad jokes, good company.', tags: ['Art', 'Coffee', 'City walks'] },
   { name: 'Luca, 29', image: 'luca', distance: '3 km away', bio: 'Good food, live music, spontaneous plans.', tags: ['Cooking', 'Music', 'City walks'] },
+  { name: 'Sofia, 26', image: 'sofiaCard', distance: '1 km away', bio: 'Has a playlist for every red flag. Will send you three of them.', tags: ['Music', 'Picnics', 'Podcasts'] },
   { name: 'Sam, 29', image: 'samCard', distance: '1 km away', bio: 'Your obscure favorite band. Hates cilantro, just like you.', tags: ['Night owl', 'Music', 'Cabins'] },
+  { name: 'Elena, 24', image: 'elenaCard', distance: '5 km away', bio: 'Forest walks, long voice notes. Actually reads the terms and conditions.', tags: ['Hiking', 'Books', 'Tea'] },
+  { name: 'Jonas, 30', image: 'jonasCard', distance: '2 km away', bio: 'UX designer. Will redesign your onboarding on the first date.', tags: ['Design', 'Climbing', 'Brunch'] },
   { name: 'Leo, 31', image: 'leoCard', distance: '4 km away', bio: 'Owns a record player. Has never used it.', tags: ['Architecture', 'Vinyl', 'Coffee'] },
 ];
 

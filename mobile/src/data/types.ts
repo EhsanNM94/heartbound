@@ -25,7 +25,7 @@ export type Target =
   | { ifComplete: ScreenId; otherwise: ScreenId }
   | { reset: true; to: ScreenId };
 
-export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard';
+export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard';
 
 export type BoxColor = 'yellow' | 'lavender' | 'pale' | 'coral' | 'white' | 'black';
 
