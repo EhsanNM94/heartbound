@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSession } from '../session';
 import { colors, fonts, radius, type } from '../theme';
 import { useGo } from '../navigation';
 import type { Screen } from '../data/types';
-import { adForScreen, SponsoredCard } from './Ads';
 import { BlockView } from './Blocks';
 import { Shell } from './Shell';
 import { Pill } from './ui';
@@ -81,7 +80,7 @@ export function ScreenView({ screen }: { screen: Screen }) {
         {!!screen.pill && <Pill label={screen.pill} />}
         <View style={{ gap: 8 }}>
           {!!kicker && <Text style={[type.caption, { color: colors.muted }]}>{kicker}</Text>}
-          <Text style={[type.title, { color: colors.black }]} accessibilityRole="header">
+          <Text style={[type.title, { fontSize: 26, lineHeight: 31, color: colors.black }]} accessibilityRole="header">
             {screen.title}
           </Text>
           {!!screen.subtitle && (
@@ -94,11 +93,6 @@ export function ScreenView({ screen }: { screen: Screen }) {
         ))}
       </View>
 
-      {screen.id !== 'AD' && !screen.blocks.some((b) => b.t === 'ad' || (b.t === 'call' && b.then.some((x) => x.t === 'ad'))) && <SponsoredCard ad={adForScreen(screen.id)} go={go} />}
-
-      <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link" style={styles.exit}>
-        {({ pressed }) => <Text style={[type.small, styles.exitText, pressed && { opacity: 0.5 }]}>Exit experience</Text>}
-      </Pressable>
     </Shell>
   );
 }
@@ -108,7 +102,5 @@ const styles = StyleSheet.create({
   track: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden', marginBottom: 2 },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.lavender },
   // The screen card is information, not a control: flat paper, no ink outline, no shadow.
-  card: { padding: 16, gap: 12, borderRadius: radius[24], backgroundColor: colors.paper },
-  exit: { alignSelf: 'center', paddingVertical: 10 },
-  exitText: { color: colors.navInactive, textDecorationLine: 'underline' },
+  card: { padding: 16, gap: 10, borderRadius: radius[24], backgroundColor: colors.paper },
 });

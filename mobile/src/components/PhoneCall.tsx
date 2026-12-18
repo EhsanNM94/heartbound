@@ -62,28 +62,34 @@ export function PhoneCall({
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={styles.call} accessibilityLiveRegion="polite">
-        <Text style={[type.caption, { color: colors.muted }]}>{ended ? (onHold ? 'ON HOLD · HOLD MUSIC PLAYING' : 'CALL ENDED') : 'OUTGOING CALL'}</Text>
-        <View style={styles.avatarWrap}>
-          {!ended && (
-            <>
-              <Animated.View style={[styles.ring, ring(0)]} />
-              <Animated.View style={[styles.ring, ring(-0.45)]} />
-            </>
-          )}
-          <View style={[styles.avatar, ended && !onHold && { backgroundColor: colors.coral }]}>
-            <Icon name={ended ? (onHold ? 'clock' : 'x') : 'phone'} size={34} color={colors.black} strokeWidth={2.2} />
+      {ended ? (
+        // Once the call is over it shrinks to a one-line summary, so the outcome fits on the same screen.
+        <View style={styles.ended} accessibilityLiveRegion="polite">
+          <View style={[styles.endedIcon, { backgroundColor: onHold ? colors.lavender : colors.coral }]}>
+            <Icon name={onHold ? 'clock' : 'x'} size={22} color={colors.black} strokeWidth={2.4} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[type.labelSmall, { color: onHold ? colors.yellow : colors.coral }]}>
+              {outcome} · {seconds < 1 ? '0:00' : `0:${String(seconds).padStart(2, '0')}`}
+            </Text>
+            <Text style={[type.small, { color: colors.white }]}>{outcomeDetail}</Text>
           </View>
         </View>
-        <Text style={[type.label, { color: colors.white, fontSize: 18 }]}>Heartbound Cancellations</Text>
-        <Text style={[type.body, { color: colors.muted, fontVariant: ['tabular-nums'] }]}>{number}</Text>
-        <Text style={[type.labelSmall, { color: ended && !onHold ? colors.coral : colors.yellow, fontVariant: ['tabular-nums'] }]}>
-          {status}
-          {!ended && `  0:${String(seconds).padStart(2, '0')}`}
-        </Text>
-        {ended ? (
-          <Text style={[type.small, { color: colors.white, textAlign: 'center' }]}>{outcomeDetail}</Text>
-        ) : (
+      ) : (
+        <View style={styles.call} accessibilityLiveRegion="polite">
+          <Text style={[type.caption, { color: colors.muted }]}>OUTGOING CALL</Text>
+          <View style={styles.avatarWrap}>
+            <Animated.View style={[styles.ring, ring(0)]} />
+            <Animated.View style={[styles.ring, ring(-0.45)]} />
+            <View style={styles.avatar}>
+              <Icon name="phone" size={34} color={colors.black} strokeWidth={2.2} />
+            </View>
+          </View>
+          <Text style={[type.label, { color: colors.white, fontSize: 18 }]}>Heartbound Cancellations</Text>
+          <Text style={[type.body, { color: colors.muted, fontVariant: ['tabular-nums'] }]}>{number}</Text>
+          <Text style={[type.labelSmall, { color: colors.yellow, fontVariant: ['tabular-nums'] }]}>
+            {status}  0:{String(seconds).padStart(2, '0')}
+          </Text>
           <Pressable onPress={() => setEnded(true)} accessibilityRole="button" accessibilityLabel="End call" style={{ marginTop: 6 }}>
             {({ pressed }) => (
               <Raised radius={28} offset={3} pressed={pressed} style={styles.end}>
@@ -91,8 +97,8 @@ export function PhoneCall({
               </Raised>
             )}
           </Pressable>
-        )}
-      </View>
+        </View>
+      )}
       {ended && (
         <Animated.View style={{ gap: 12, opacity: reveal, transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
           {children}
@@ -107,5 +113,7 @@ const styles = StyleSheet.create({
   avatarWrap: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center', marginVertical: 6 },
   ring: { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 3, borderColor: colors.lavender },
   avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
+  ended: { backgroundColor: colors.black, borderRadius: radius[20], padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  endedIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   end: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
 });

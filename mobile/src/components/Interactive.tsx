@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   chatHeader: { backgroundColor: colors.black, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   dennisAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   onlineDot: { position: 'absolute', right: -1, bottom: -1, width: 11, height: 11, borderRadius: 6, borderWidth: 2, borderColor: colors.black, backgroundColor: '#4ade80' },
-  chatBody: { height: 320, backgroundColor: colors.paper },
+  chatBody: { height: 280, backgroundColor: colors.paper },
   system: { color: colors.muted, textAlign: 'center', marginVertical: 2 },
   bubble: { borderRadius: radius[20], paddingHorizontal: 14, paddingVertical: 10, maxWidth: '80%' },
   bubbleThem: { backgroundColor: colors.pale, alignSelf: 'flex-start', borderBottomLeftRadius: 4 },

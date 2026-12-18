@@ -154,12 +154,36 @@ function AdArt({ ad, size }: { ad: Ad; size: number }) {
 }
 
 /** Mobile sponsored card (Heartbound UI / Mobile sponsored card). Its X opens the ad too. */
-export function SponsoredCard({ ad: id, go, kicker }: { ad: AdId; go: (to: Target) => void; kicker?: string }) {
+export function SponsoredCard({ ad: id, go, kicker, compact }: { ad: AdId; go: (to: Target) => void; kicker?: string; compact?: boolean }) {
   const ad = ADS[id];
   const open = () => {
     openAd(id);
     go('AD');
   };
+  if (compact)
+    // Slim in-content banner: one row, so it never pushes the screen into scrolling.
+    return (
+      <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Sponsored by ${ad.brand}: ${ad.headline}`}>
+        {({ pressed }) => (
+          <Raised pressed={pressed} radius={radius[12]} offset={3} style={[styles.slim, { backgroundColor: colors.lavender }]}>
+            <View style={{ width: 44 }}>
+              <AdArt ad={ad} size={44} />
+            </View>
+            <View style={{ flex: 1, gap: 1 }}>
+              <Text style={[type.caption, { color: colors.black, fontSize: 10 }]} numberOfLines={1}>
+                {kicker ?? 'SPONSORED'} · {ad.brand.toUpperCase()}
+              </Text>
+              <Text style={[type.labelSmall, { color: colors.black, fontSize: 13, lineHeight: 17 }]} numberOfLines={2}>
+                {ad.headline}
+              </Text>
+            </View>
+            <View style={styles.slimCta}>
+              <Text style={[type.caption, { fontFamily: fonts.bold, color: colors.yellow }]}>{ad.cta}</Text>
+            </View>
+          </Raised>
+        )}
+      </Pressable>
+    );
   return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Sponsored by ${ad.brand}: ${ad.headline}`}>
       {({ pressed }) => (
@@ -205,7 +229,7 @@ export function FullAd({ go }: { go: (to: Target) => void }) {
         </Pressable>
       </View>
       {why && <Text style={[type.small, { color: colors.black }]}>{ad.why}</Text>}
-      <AdArt ad={ad} size={200} />
+      <AdArt ad={ad} size={150} />
       <Text style={[styles.headline, { color: colors.black }]}>{ad.headline}</Text>
       <Text style={[type.body, { color: colors.muted }]}>{ad.body}</Text>
       <View style={styles.offer}>
@@ -230,6 +254,8 @@ export function FullAd({ go }: { go: (to: Target) => void }) {
 
 const styles = StyleSheet.create({
   card: { padding: 12, gap: 8 },
+  slim: { padding: 8, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  slimCta: { borderRadius: radius.pill, backgroundColor: colors.black, paddingHorizontal: 10, height: 28, justifyContent: 'center' },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   adBody: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   adCta: {

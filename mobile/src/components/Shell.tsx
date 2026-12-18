@@ -48,6 +48,11 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
             )}
           </Pressable>
         ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {/* The way out of the whole simulation lives in the header, so screens never need to scroll for it. */}
+          <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link">
+            {({ pressed }) => <Text style={[type.caption, { color: colors.navInactive, textDecorationLine: 'underline' }, pressed && { opacity: 0.5 }]}>Exit experience</Text>}
+          </Pressable>
           <Pressable
             onPress={() => {
               // The "notification" is always an ad.
@@ -61,6 +66,7 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
             <Icon name="bell" color={colors.white} />
             <View style={styles.bellDot} />
           </Pressable>
+          </View>
         )}
       </View>
 
@@ -197,7 +203,7 @@ const styles = StyleSheet.create({
   crumb: { height: 42, justifyContent: 'center', flexShrink: 1 },
   crumbCurrent: { flex: 1, height: 32, justifyContent: 'center' },
   crumbCurrentText: { fontFamily: fonts.extraBold, color: colors.lavender, textDecorationLine: 'underline' },
-  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
+  scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, gap: 12 },
   tabBar: { backgroundColor: colors.black, flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 4 },
   tab: { flex: 1, height: 56, borderRadius: radius[20], alignItems: 'center', justifyContent: 'center', gap: 4 },
   badge: {

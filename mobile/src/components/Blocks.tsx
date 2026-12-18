@@ -232,11 +232,10 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
             <Pill label="Night owl" />
             <Pill label="98% YOUR TYPE" dark />
           </View>
-          <Text style={[type.title, { color: colors.black }]}>Sam, 29</Text>
+          <Text style={[type.name, { color: colors.black }]}>Sam, 29</Text>
           <Text style={[type.body, { color: colors.black }]}>
-            Your obscure favorite band.{'\n'}Hates cilantro, just like you.{'\n'}Awake at 2 a.m.{'\n'}Would book that cabin.
+            Your obscure favorite band. Hates cilantro, just like you. Awake at 2 a.m. Would book that cabin. “I feel like we’d just get each other.”
           </Text>
-          <Text style={[type.body, { color: colors.muted }]}>“I feel like we’d just get each other.”</Text>
         </View>
       );
 
@@ -323,7 +322,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
         <View style={styles.admirers} accessibilityLabel="Seven people who liked you">
           {/* Seven different people (Alex is you, so not among them). */}
           {(['maya', 'samCard', 'nina', 'luca', 'jules', 'leoCard', 'cat'] as const).map((k, i) => (
-            <Image key={i} source={images[k]} style={styles.admirer} blurRadius={block.blurred ? 6 : 0} />
+            <Image key={i} source={images[k]} style={[styles.admirer, i > 0 && { marginLeft: -14 }]} blurRadius={block.blurred ? 6 : 0} />
           ))}
         </View>
       );
@@ -340,7 +339,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       return <ScriptedKeyboard go={go} />;
 
     case 'ad':
-      return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} />;
+      return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} compact />;
 
     case 'wrapped':
       return <Wrapped bingo={block.bingo} go={go} />;
@@ -600,12 +599,12 @@ function FinalCount() {
     <View style={{ gap: 12 }}>
       <View style={[styles.box, styles.stat, { backgroundColor: colors.lavender }]}>
         <Text style={[type.caption, { color: colors.black }]}>TIME IT TOOK YOU TO LEAVE</Text>
-        <Text style={[styles.serif, { color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatLong(Math.round(elapsed * p))}</Text>
+        <Text style={[styles.serif, { fontSize: 34, lineHeight: 40, color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatLong(Math.round(elapsed * p))}</Text>
         <Text style={[type.small, { color: colors.black }]}>{revealTaps ?? taps} {(revealTaps ?? taps) === 1 ? 'tap' : 'taps'}. A fair app needs one.</Text>
       </View>
       <View style={[styles.box, styles.stat, { backgroundColor: colors.yellow }]}>
         <Text style={[type.caption, { color: colors.black }]}>WHAT HEARTBOUND EARNED MEANWHILE</Text>
-        <Text style={[styles.serif, { color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue * p)}</Text>
+        <Text style={[styles.serif, { fontSize: 34, lineHeight: 40, color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue * p)}</Text>
         <Text style={[type.small, { color: colors.black }]}>From your attention alone. Simulated, but not by much.</Text>
       </View>
     </View>
@@ -882,7 +881,7 @@ const styles = StyleSheet.create({
   chatRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
   chatAvatar: { width: 32, height: 32, borderRadius: 16 },
   chatHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.field },
-  samPhoto: { width: '100%', aspectRatio: 1, borderRadius: radius[20] },
+  samPhoto: { width: '100%', height: 156, borderRadius: radius[20] },
   menuRow: {
     height: 48,
     borderWidth: 1.5,
@@ -909,8 +908,9 @@ const styles = StyleSheet.create({
   },
   stat: { minHeight: 84, justifyContent: 'center' },
   bingoMiss: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.field, borderStyle: 'dashed' },
-  admirers: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  admirer: { width: 72, height: 84, borderRadius: 40 },
+  // One overlapping row, like a "liked by" stack, so the screen fits without scrolling.
+  admirers: { flexDirection: 'row' },
+  admirer: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: colors.paper },
   textArea: {
     minHeight: 88,
     borderWidth: 2,

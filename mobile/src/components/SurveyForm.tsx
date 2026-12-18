@@ -54,91 +54,111 @@ export function SurveyForm({ go }: { go: Go }) {
   const open = Object.values(errors).filter(Boolean).length;
   const show = (key: keyof typeof errors) => (s.attempted ? errors[key] : '');
 
+  const KEYS = ['reason', 'rating', 'feature', 'joined', 'confirm', 'offers'] as const;
+  const page = Math.min(s.page, KEYS.length - 1);
+  const lastPage = page === KEYS.length - 1;
+
   const submit = () => {
     s.setAttempted(true);
     if (a.reason && a.reason !== 'other') {
       const r = REASONS.find((x) => x.key === a.reason)!;
       s.setAnswer('reason', undefined);
+      s.setPage(0);
       go(r.rejectedOn);
       return;
     }
-    if (open > 0) return;
+    const firstOpen = KEYS.findIndex((k) => errors[k]);
+    if (firstOpen >= 0) {
+      s.setPage(firstOpen);
+      return;
+    }
     if ((a.rating ?? 0) < 7 || a.feature === 'none') {
+      s.setPage((a.rating ?? 0) < 7 ? 1 : 2);
       go('07B');
       return;
     }
     go('07D');
   };
 
+  const questions = [
+    <Question key="reason" n="01" text="Why are you leaving?" error={show('reason')}>
+      {REASONS.map((r) => {
+        const rejected = !!r.rejectedOn && visited.includes(r.rejectedOn);
+        return (
+          <Choice
+            key={r.key}
+            label={r.label}
+            note={rejected ? 'Not accepted' : r.key === 'other' && a.reason === 'other' ? `${s.words} / ${WORDS_REQUIRED} words · Edit` : undefined}
+            selected={a.reason === r.key}
+            disabled={rejected}
+            onPress={() => {
+              s.setAnswer('reason', r.key);
+              if (r.key === 'other' && !s.complete) go('07A');
+            }}
+          />
+        );
+      })}
+      {a.reason === 'other' && !!s.text && <Text style={[type.small, { color: colors.muted }]}>“{s.text}”</Text>}
+    </Question>,
+    <Question key="rating" n="02" text="How much did you love Premium?" error={show('rating')}>
+      <View style={styles.scale}>
+        {Array.from({ length: 11 }, (_, i) => (
+          <Pressable
+            key={i}
+            onPress={() => s.setAnswer('rating', i)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: a.rating === i }}
+            accessibilityLabel={`Rate ${i}`}
+            style={[styles.dot, a.rating === i && styles.dotOn]}
+          >
+            <Text style={[type.labelSmall, { color: colors.black }]}>{i}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Question>,
+    <Question key="feature" n="03" text="Which feature will you miss the most?" error={show('feature')}>
+      {FEATURES.map((f) => (
+        <Choice key={f.key} label={f.label} selected={a.feature === f.key} onPress={() => s.setAnswer('feature', f.key)} />
+      ))}
+    </Question>,
+    <Question key="joined" n="04" text="When did you join?" error={show('joined')}>
+      <Field value={a.joined} onChange={(v) => s.setAnswer('joined', v)} placeholder="Month / year" />
+    </Question>,
+    <Question key="confirm" n="05" text="Type CANCEL to confirm." error={show('confirm')}>
+      <Field value={a.confirm} onChange={(v) => s.setAnswer('confirm', v)} placeholder="Type here…" autoCapitalize="none" />
+    </Question>,
+    <Question key="offers" n="06" text="Would you like future offers?" error={show('offers')}>
+      {OFFERS.map((o) => (
+        <Choice key={o.key} label={o.label} selected={a.offers === o.key} onPress={() => s.setAnswer('offers', o.key)} />
+      ))}
+    </Question>,
+  ];
+
+  // One question per screen, like a mobile form: no scrolling, and a clear "n of 6".
   return (
     <View style={{ gap: 12 }}>
-      <Question n="01" text="Why are you leaving?" error={show('reason')}>
-        {REASONS.map((r) => {
-          const rejected = !!r.rejectedOn && visited.includes(r.rejectedOn);
-          return (
-            <Choice
-              key={r.key}
-              label={r.label}
-              note={rejected ? 'Not accepted' : r.key === 'other' && a.reason === 'other' ? `${s.words} / ${WORDS_REQUIRED} words · Edit` : undefined}
-              selected={a.reason === r.key}
-              disabled={rejected}
-              onPress={() => {
-                s.setAnswer('reason', r.key);
-                if (r.key === 'other' && !s.complete) go('07A');
-              }}
-            />
-          );
-        })}
-        {a.reason === 'other' && !!s.text && <Text style={[type.small, { color: colors.muted }]}>“{s.text}”</Text>}
-      </Question>
-
-      <Question n="02" text="How much did you love Premium?" error={show('rating')}>
-        <View style={styles.scale}>
-          {Array.from({ length: 11 }, (_, i) => (
-            <Pressable
-              key={i}
-              onPress={() => s.setAnswer('rating', i)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: a.rating === i }}
-              accessibilityLabel={`Rate ${i}`}
-              style={[styles.dot, a.rating === i && styles.dotOn]}
-            >
-              <Text style={[type.labelSmall, { color: colors.black }]}>{i}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </Question>
-
-      <Question n="03" text="Which feature will you miss the most?" error={show('feature')}>
-        {FEATURES.map((f) => (
-          <Choice key={f.key} label={f.label} selected={a.feature === f.key} onPress={() => s.setAnswer('feature', f.key)} />
+      <View style={styles.pager} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: KEYS.length, now: page + 1 }}>
+        {KEYS.map((k, i) => (
+          <Pressable key={k} onPress={() => s.setPage(i)} accessibilityLabel={`Question ${i + 1}`} hitSlop={4} style={{ flex: 1 }}>
+            <View style={[styles.pagerDot, i <= page && { backgroundColor: colors.black }, s.attempted && errors[k] && { backgroundColor: ERROR }]} />
+          </Pressable>
         ))}
-      </Question>
-
-      <Question n="04" text="When did you join?" error={show('joined')}>
-        <Field value={a.joined} onChange={(v) => s.setAnswer('joined', v)} placeholder="Month / year" />
-      </Question>
-
-      <Question n="05" text="Type CANCEL to confirm." error={show('confirm')}>
-        <Field value={a.confirm} onChange={(v) => s.setAnswer('confirm', v)} placeholder="Type here…" autoCapitalize="none" />
-      </Question>
-
-      <Question n="06" text="Would you like future offers?" error={show('offers')}>
-        {OFFERS.map((o) => (
-          <Choice key={o.key} label={o.label} selected={a.offers === o.key} onPress={() => s.setAnswer('offers', o.key)} />
-        ))}
-      </Question>
-
-      <Text style={[type.caption, { color: open ? colors.muted : colors.black }]}>
-        {open ? `${6 - open} of 6 answered` : 'All 6 answered'}
+      </View>
+      <Text style={[type.caption, { color: colors.muted }]}>
+        QUESTION {page + 1} OF {KEYS.length} · {open ? `${KEYS.length - open} answered` : 'all answered'}
       </Text>
-      <Button label="Submit my cancellation request" variant="yellow" onPress={submit} />
-      {s.attempted && open > 0 && !(a.reason && a.reason !== 'other') && (
+      {questions[page]}
+      {lastPage ? (
+        <Button label="Submit my cancellation request" variant="yellow" onPress={submit} />
+      ) : (
+        <Button label="Next question" variant="white" onPress={() => s.setPage(page + 1)} />
+      )}
+      {page > 0 && <Button label="Previous question" variant="link" onPress={() => s.setPage(page - 1)} />}
+      {s.attempted && open > 0 && lastPage && (
         <Text style={[type.small, { color: ERROR }]}>
           {open === 1 ? '1 question still needs' : `${open} questions still need`} an answer.
         </Text>
       )}
-      <Text style={[type.small, { color: colors.muted }]}>Your feedback is very important to our ability to ignore it.</Text>
     </View>
   );
 }
@@ -228,5 +248,7 @@ const styles = StyleSheet.create({
   dot: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, borderColor: colors.field, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   dotOn: { backgroundColor: colors.lavender, borderColor: colors.black },
   input: { minHeight: 48, borderWidth: 1.5, borderColor: colors.field, borderRadius: radius[12], backgroundColor: colors.white, paddingHorizontal: 14, fontFamily: fonts.regular },
+  pager: { flexDirection: 'row', gap: 4 },
+  pagerDot: { height: 4, borderRadius: 2, backgroundColor: colors.field },
   summary: { borderRadius: radius[20], padding: 16, gap: 6, backgroundColor: colors.white },
 });

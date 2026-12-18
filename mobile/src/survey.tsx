@@ -47,6 +47,9 @@ type Survey = {
   setAttempted: (v: boolean) => void;
   /** Clears the whole form and the explanation. */
   resetAll: () => void;
+  /** Which question (0-5) the one-question-per-screen form shows. */
+  page: number;
+  setPage: (n: number) => void;
   revealed: number;
   text: string;
   words: number;
@@ -66,6 +69,7 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
   const [validation, setValidation] = useState('');
   const [answers, setAnswers] = useState<Answers>(EMPTY);
   const [attempted, setAttempted] = useState(false);
+  const [page, setPage] = useState(0);
   const setAnswer = useCallback(<K extends keyof Answers>(key: K, value: Answers[K]) => setAnswers((a) => ({ ...a, [key]: value })), []);
 
   const type = useCallback(() => {
@@ -84,6 +88,7 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
     setValidation('');
     setAnswers(EMPTY);
     setAttempted(false);
+    setPage(0);
   }, []);
 
   const value = useMemo<Survey>(() => {
@@ -94,6 +99,8 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
       attempted,
       setAttempted,
       resetAll,
+      page,
+      setPage,
       revealed,
       text: SCRIPT.slice(0, revealed),
       words,
@@ -104,7 +111,7 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
       submitTooEarly,
       reset,
     };
-  }, [answers, setAnswer, attempted, resetAll, revealed, validation, type, erase, submitTooEarly, reset]);
+  }, [answers, setAnswer, attempted, resetAll, page, revealed, validation, type, erase, submitTooEarly, reset]);
 
   return <SurveyContext.Provider value={value}>{children}</SurveyContext.Provider>;
 }

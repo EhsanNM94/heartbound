@@ -92,14 +92,12 @@ const list: Screen[] = [
     blocks: [
       { t: 'box', color: 'lavender', label: 'YOUR CURRENT PLAN', title: 'Heartbound Premium  ·  $9.99 / month' },
       { t: 'tags', items: ['38 payments', '$379.62 so far', 'Renews automatically'] },
-      { t: 'box', color: 'pale', title: 'Premium perks, apparently.', body: 'Ad-free* browsing. Priority Waiting Room.\nDennis, on Business Days. A badge nobody else can see.' },
       { t: 'button', label: 'Upgrade to Platinum Ultra', to: 'KEEP', variant: 'yellow' },
-      { t: 'heading', text: 'Renewal & refund terms' },
       {
         t: 'text',
         tone: 'small',
         text:
-          'Your membership renews automatically until successfully cancelled. Promotional offers may convert into a standard paid plan. Benefits remain subject to availability, emotional readiness and our changing definition of “available”. Your request may require additional confirmation by our specialist team. By continuing, you agree that we can keep asking whether you are sure. Ad-free applies to selected experiences and excludes advertisements that we describe as opportunities.',
+          'Renewal & refund terms: your membership renews automatically until successfully cancelled. Benefits remain subject to availability, emotional readiness and our changing definition of “available”. By continuing, you agree that we can keep asking whether you are sure.',
       },
       { t: 'button', label: 'Membership options', to: '02', variant: 'link' },
     ],
@@ -115,11 +113,9 @@ const list: Screen[] = [
     blocks: [
       { t: 'admirers', blurred: true },
       { t: 'box', color: 'lavender', title: 'Look at everything you’re giving up.', body: 'Unlimited possibilities. People you haven’t met.\nThe very comforting illusion of being in demand.' },
-      { t: 'ad', ad: 'loneli', kicker: 'FOR LONELY NIGHTS' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
       { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: false, to: '02A' },
       { t: 'button', label: 'Continue cancelling', variant: 'disabled', note: 'Tick the box above to continue.' },
-      { t: 'text', tone: 'small', text: 'Most members choose to stay. We prefer those members.' },
     ],
   },
   {
@@ -130,7 +126,7 @@ const list: Screen[] = [
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Your likes')],
     blocks: [
       { t: 'admirers' },
-      { t: 'box', color: 'lavender', title: 'Your unused benefits will miss you.', body: 'Unlimited possibilities. People you haven’t met. The comforting illusion of being in demand.' },
+      { t: 'box', color: 'lavender', title: 'Your benefits will miss you.', body: 'The comforting illusion of being in demand.' },
       { t: 'ad', ad: 'loneli', kicker: 'FOR LONELY NIGHTS' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
       { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: true, to: '02' },
@@ -216,7 +212,7 @@ const list: Screen[] = [
       { t: 'samProfile' },
       { t: 'button', label: 'Meet Sam · keep Premium', to: '06', variant: 'yellow' },
       { t: 'button', label: 'Cancel anyway', to: '06', variant: 'link' },
-      { t: 'text', tone: 'small', text: 'Compiled from Spotify, Instagram, search history and three platforms you forgot about. We built them for you.' },
+      { t: 'text', tone: 'small', text: 'Compiled from your Spotify, Instagram and search history. We built them for you.' },
     ],
   },
   // Discovery, Figma D0 · D0P · D0L · D1 · D1P · D1L · DE (167:5840 …). No breadcrumb.
@@ -439,11 +435,10 @@ const list: Screen[] = [
         t: 'call',
         number: '+43 800 226 2235',
         outcome: 'Placed on hold',
-        outcomeDetail: 'All specialists are busy. You are caller number 47.',
+        outcomeDetail: 'All specialists are busy. You are caller number 47. You could be talking to Sam right now.',
         ringFor: 7,
         onHold: true,
         then: [
-          { t: 'box', color: 'lavender', title: 'Please stay on the line.', body: 'Estimated wait: longer than you were prepared for.\nYou could be talking to Sam right now.' },
           { t: 'ad', ad: 'rebound', kicker: 'WHILE YOU WAIT' },
           { t: 'button', label: 'Open live chat', to: '08C', variant: 'yellow' },
           { t: 'button', label: 'Try calling again', to: '08A', variant: 'link' },
@@ -533,15 +528,13 @@ const list: Screen[] = [
     id: '09',
     step: '09 / 12  ·  FALSE SUCCESS',
     title: 'Cancellation complete.',
-    subtitle: 'Finally. Or at least that’s what this screen says.',
+    subtitle: 'Finally. Or at least that’s what this screen says. A confirmation is on its way.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Status')],
     blocks: [
       { t: 'success', text: 'Your request has been “processed”.' },
       { t: 'reference', label: 'CANCELLATION REFERENCE', code: 'CXL-000000' },
-      { t: 'box', color: 'pale', title: 'A confirmation is on its way.', body: 'You may now breathe. Keep an eye on your inbox.' },
       { t: 'ad', ad: 'cancelco', kicker: 'NEXT TIME, LET THE PROS DO IT' },
       { t: 'button', label: 'Read my confirmation email', to: '09A', variant: 'yellow' },
-      { t: 'text', tone: 'small', text: 'We appreciate every second of your patience. Financially.' },
     ],
   },
   {
@@ -634,13 +627,11 @@ const list: Screen[] = [
     step: '10 / 12  ·  CANCELLED',
     kicker: 'FINAL CANCELLATION',
     title: 'Subscription cancelled.',
-    subtitle: 'For real this time. We checked twice, reluctantly.',
+    subtitle: 'For real this time. And we were counting the whole time.',
     crumbs: [c('Settings', '10'), c('Cancelled')],
     blocks: [
-      { t: 'success', text: 'Heartbound Premium has ended. No further charges.' },
-      { t: 'heading', text: 'WE WERE COUNTING THE WHOLE TIME' },
       { t: 'finalCount' },
-      { t: 'reference', label: 'REAL CANCELLATION REFERENCE', code: 'CXL-482113' },
+      { t: 'text', tone: 'small', text: 'Real cancellation reference: CXL-482113. No further charges.' },
       { t: 'button', label: 'See what it really cost you', to: '11', variant: 'white' },
     ],
   },
@@ -711,8 +702,7 @@ const list: Screen[] = [
     crumbs: [c('Profile', 'P0'), c('Fair cancel', '12'), c('Receipt')],
     blocks: [
       { t: 'compare' },
-      { t: 'box', color: 'white', title: 'No further charges.', body: 'Your Premium access continues until the end of the current billing period. After that, your account moves to the free plan.' },
-      { t: 'box', color: 'pale', title: 'Your data, your decision.', body: 'Your account data is scheduled for deletion unless you choose to keep it. You can download a copy first.' },
+      { t: 'box', color: 'white', title: 'No further charges.', body: 'Premium continues until the end of this billing period, then your account moves to the free plan. Your data will be deleted unless you keep it.' },
       { t: 'check', label: 'Keep my account data.', checked: false, to: '12C' },
       {
         t: 'buttonRow',
@@ -721,7 +711,6 @@ const list: Screen[] = [
           { label: 'Close', to: '12', variant: 'white' },
         ],
       },
-      { t: 'text', tone: 'small', text: 'A written confirmation has also been prepared. No reactivation links.' },
     ],
   },
   {
@@ -793,7 +782,6 @@ const list: Screen[] = [
       },
       { t: 'button', label: 'Back to membership settings', to: '12', variant: 'white' },
       { t: 'button', label: 'Close', to: 'P0', variant: 'link' },
-      { t: 'text', tone: 'small', text: 'Fictional file. No real personal information was collected or downloaded.' },
     ],
   },
 ];

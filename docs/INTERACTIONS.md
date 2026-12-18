@@ -100,12 +100,14 @@ The reveal explains the dark patterns, attention cost, fictional Sam and scripte
 
 These go beyond the Figma prototype and live only in the app (`mobile/`):
 
+- **No scrolling.** Every screen fits a 390 × 844 phone without scrolling. "Exit experience" moved into the header, the always-on sponsored card was dropped (ads stay inline, slim), the survey shows one question per screen, calls collapse to one line when they end, and long copy was shortened.
+
 - **Exit survey (07) is a real form.** Answers stay while you move between screens. Submit decides the branch: a rejectable reason opens its rejection screen and is then greyed out as "Not accepted", "Other" needs the 5-word script (07A), a rating below 7 or "None of them" goes to 07B, and missing answers show inline errors. "CANCEL" must be typed exactly, in capitals. 07D reads back the answers you gave.
 - **Hidden counter and final cancellation.** The time and revenue counter is no longer in the header. It keeps running out of sight. 10C "Cancel my subscription" now leads to a real final cancellation (`DONE`): the counter stops and the time and money count up from zero, then "See what it really cost you" opens the reveal (11).
 - **Screen transitions.** Content slides in from the right when moving forward and from the left when going back, with a short fade; header, breadcrumb and tabs stay still.
 - **Progress bar** under the goal strip, from the step number (n / 12).
 - **You send your own messages.** In the chats (06 Sam, 08D Dennis) your line waits in a compose bar until you tap Send; only the other side types by itself.
-- **Ads.** Five fictional advertisers (Heartbound Spotlight/Leo, Ghostly VPN, Rebound Coffee Co., Loneli, CancelCo) rotate in the sponsored card under each screen, appear inline on 02A, 08B and 09, as a sponsored row in Messages, and behind the bell and "Edit profile". AD shows the tapped ad in full: "Why this ad?", a CTA that only earns Heartbound money, and a Close button locked for 5 seconds. The reveal counts ads opened.
+- **Ads.** Five fictional advertisers (Heartbound Spotlight/Leo, Ghostly VPN, Rebound Coffee Co., Loneli, CancelCo) appear as slim inline banners on 02A, 08B and 09, as a sponsored row in Messages, and behind the bell and "Edit profile". AD shows the tapped ad in full: "Why this ad?", a CTA that only earns Heartbound money, and a Close button locked for 5 seconds. The reveal counts ads opened.
 - **Phone calls.** 08A and 08B show an outgoing call that dials and rings for 6–7 seconds ("End call" skips ahead) before revealing the outcome: "Number not in service" (08A) or a hold queue (08B).
 - **Locked chats.** In Messages, every match except Sam opens "Replies are Premium" (`LOCKED`), which pushes towards KEEP.
 - **Heartbound Wrapped.** The reveal (11) is a set of 9 story slides: tap right for next, left for back, or let them advance every ~5 s. The last slide links to 12.
