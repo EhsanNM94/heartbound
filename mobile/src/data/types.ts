@@ -9,7 +9,7 @@ export type ScreenId =
   | '07' | '07A' | '07B' | '07C' | '07D' | '07R' | '07Cost' | '07Unused'
   | '08' | '08A' | '08B' | '08C' | '08D' | '08E' | '08F' | '08G' | '08H'
   | '09' | '09A' | '10' | '10A' | '10B' | '10C' | '11' | '12' | '12A' | '12B' | '12C'
-  | 'AD' | 'KEEP' | 'DATA' | 'INBOX';
+  | 'AD' | 'KEEP' | 'DATA' | 'DATAOK' | 'INBOX';
 
 /**
  * A navigation target, mirroring the prototype's interactions:

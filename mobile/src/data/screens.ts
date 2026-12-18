@@ -763,7 +763,30 @@ const list: Screen[] = [
         title: 'Your fictional archive',
         body: 'Profile details. Membership history. Account preferences.\nNo real personal information has been collected.',
       },
-      { t: 'button', label: 'Done', to: 'back', variant: 'white' },
+      { t: 'button', label: 'Download my archive', to: 'DATAOK', variant: 'white' },
+    ],
+  },
+  // Confirmation after the data download (added in the app, 2026-12-18; no Figma frame yet).
+  {
+    id: 'DATAOK',
+    step: '12 / 12  ·  A FAIR ALTERNATIVE',
+    pill: FAIR,
+    title: 'Download complete.',
+    subtitle: 'Your archive has been saved. Nothing else changed.',
+    crumbs: [c('Profile', 'P0'), c('Your data', 'DATA'), c('Downloaded')],
+    blocks: [
+      { t: 'success', text: 'heartbound-archive.zip is ready.' },
+      {
+        t: 'kv',
+        rows: [
+          ['File', 'heartbound-archive.zip · 2.4 MB'],
+          ['Includes', 'Profile, membership history, preferences'],
+          ['Subscription', 'Unchanged by this download'],
+        ],
+      },
+      { t: 'button', label: 'Back to membership settings', to: '12', variant: 'white' },
+      { t: 'button', label: 'Close', to: 'P0', variant: 'link' },
+      { t: 'text', tone: 'small', text: 'Fictional file. No real personal information was collected or downloaded.' },
     ],
   },
 ];
