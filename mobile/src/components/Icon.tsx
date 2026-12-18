@@ -46,6 +46,7 @@ const paths = {
   download: ['M12 3V15M12 15L7 10M12 15L17 10M4 19H20'],
   reset: ['M3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3C9.24 3 6.77 4.24 5.12 6.2L3 8.5M3 3.5V8.5H8'],
   back: ['M15 5L8 12L15 19'],
+  send: ['M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z'],
 } as const;
 
 export type IconName = keyof typeof paths;

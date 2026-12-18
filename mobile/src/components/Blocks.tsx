@@ -390,20 +390,25 @@ type ThreadMessage = Extract<Block, { t: 'thread' }>['messages'][number];
 function ChatThread({ messages, typingLabel }: { messages: ThreadMessage[]; typingLabel?: string }) {
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
+  // Your own lines are never sent for you: they wait in the compose bar until you tap Send.
+  const draft = shown < messages.length && messages[shown].from === 'you' ? messages[shown] : undefined;
   useEffect(() => {
     if (shown >= messages.length) {
       setTyping(!!typingLabel);
       return;
     }
     const next = messages[shown];
-    const them = next.from === 'them';
-    setTyping(them);
+    if (next.from === 'you') {
+      setTyping(false);
+      return;
+    }
+    setTyping(true);
     const t = setTimeout(
       () => {
         setTyping(false);
         setShown((n) => n + 1);
       },
-      them ? Math.min(2200, 700 + next.text.length * 30) : 900,
+      Math.min(2200, 700 + next.text.length * 30),
     );
     return () => clearTimeout(t);
   }, [shown, messages, typingLabel]);
@@ -421,6 +426,20 @@ function ChatThread({ messages, typingLabel }: { messages: ThreadMessage[]; typi
             <TypingDots />
           </View>
           {shown >= messages.length && !!typingLabel && <Text style={[type.caption, { color: colors.muted, marginLeft: 40 }]}>{typingLabel}</Text>}
+        </View>
+      )}
+      {draft && (
+        <View style={styles.compose}>
+          <Text style={[type.body, { color: colors.black, flex: 1 }]} accessibilityLabel={`Your message: ${draft.text}`}>
+            {draft.text}
+          </Text>
+          <Pressable onPress={() => setShown((n) => n + 1)} accessibilityRole="button" accessibilityLabel="Send message">
+            {({ pressed }) => (
+              <Raised radius={20} offset={3} pressed={pressed} style={styles.sendButton}>
+                <Icon name="send" size={18} />
+              </Raised>
+            )}
+          </Pressable>
         </View>
       )}
     </View>
@@ -729,6 +748,21 @@ const styles = StyleSheet.create({
   box: { borderRadius: radius[20], padding: 16, gap: 6 },
   serif: { fontFamily: fonts.brand, fontSize: 40, lineHeight: 46 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  compose: {
+    marginTop: 4,
+    minHeight: 52,
+    borderWidth: 1.5,
+    borderColor: colors.field,
+    borderRadius: 26,
+    backgroundColor: colors.white,
+    paddingLeft: 16,
+    paddingRight: 6,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   // Form controls (choices, inputs, menu rows) use a light rule. Ink outlines are for buttons.
   option: {
     minHeight: 48,
