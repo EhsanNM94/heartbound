@@ -13,6 +13,10 @@ type Go = (to: Target | undefined) => void;
 type Profile = {
   name: string;
   image: ImageKey;
+  /** Source height / width, used to place the crop. */
+  aspect: number;
+  /** Which part of a too-tall photo stays in frame: 0 = top, 0.5 = middle (default). Keeps faces inside the card. */
+  focusY?: number;
   score: string;
   tags: string[];
   bio: string;
@@ -20,10 +24,11 @@ type Profile = {
 };
 
 const PEOPLE: Profile[] = [
-  { name: 'Leo, 31', image: 'leo', score: '91% YOUR TYPE', tags: ['2 km away', 'Architect'], bio: 'Owns a record player. Has never used it. Looking for someone to not use it with.' },
-  { name: 'Sam, 29', image: 'sam', score: '98% YOUR TYPE', tags: ['3 km away', 'Night owl'], bio: 'Your obscure favorite band. Hates cilantro, just like you. Suspiciously perfect.' },
-  { name: 'Whiskers, 4', image: 'cat', score: 'SPONSORED', tags: ['Next door', 'Judgmental'], bio: 'Not technically a person. Always available. Therapy is 20% off.', sponsored: true },
-  { name: 'Leo, 31', image: 'leoWide', score: '91% YOUR TYPE', tags: ['2 km away', 'Seen before'], bio: 'Yes, it’s Leo again. We ran out of people the moment you tried to leave.' },
+  { name: 'Leo, 31', image: 'leo', aspect: 224 / 304, score: '91% YOUR TYPE', tags: ['2 km away', 'Architect'], bio: 'Owns a record player. Has never used it. Looking for someone to not use it with.' },
+  { name: 'Sam, 29', image: 'sam', aspect: 1, focusY: 0.1, score: '98% YOUR TYPE', tags: ['3 km away', 'Night owl'], bio: 'Your obscure favorite band. Hates cilantro, just like you. Suspiciously perfect.' },
+  { name: 'Whiskers, 4', image: 'cat', aspect: 100 / 92, focusY: 0.05, score: 'SPONSORED', tags: ['Next door', 'Judgmental'], bio: 'Not technically a person. Always available. Therapy is 20% off.', sponsored: true },
+  // The wide Leo crop has no eyes in it, so the repeat card reuses the full portrait.
+  { name: 'Leo, 31', image: 'leo', aspect: 224 / 304, score: '91% YOUR TYPE', tags: ['2 km away', 'Seen before'], bio: 'Yes, it’s Leo again. We ran out of people the moment you tried to leave.' },
 ];
 
 const SWIPE_OUT = 420;
@@ -155,7 +160,7 @@ export function SwipeDeck({ go }: { go: Go }) {
 function Card({ profile, style }: { profile: Profile; style?: object }) {
   return (
     <View style={[styles.card, style]}>
-      <Image source={images[profile.image]} style={styles.photo} resizeMode="cover" />
+      <Photo profile={profile} />
       <View style={styles.cardInfo}>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           <Pill label={profile.score} dark={!profile.sponsored} />
@@ -166,6 +171,25 @@ function Card({ profile, style }: { profile: Profile; style?: object }) {
         <Text style={[type.name, { color: colors.black }]}>{profile.name}</Text>
         <Text style={[type.body, { color: colors.black }]}>{profile.bio}</Text>
       </View>
+    </View>
+  );
+}
+
+/** Card photo, cropped so the face stays in frame (React Native has no object-position). */
+function Photo({ profile }: { profile: Profile }) {
+  const [width, setWidth] = useState(0);
+  const imgH = width * profile.aspect;
+  const top = imgH > PHOTO_HEIGHT ? -(imgH - PHOTO_HEIGHT) * (profile.focusY ?? 0.5) : 0;
+  return (
+    <View style={styles.photo} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {width > 0 && (
+        <Image
+          source={images[profile.image]}
+          style={imgH >= PHOTO_HEIGHT ? { position: 'absolute', left: 0, top, width, height: imgH } : { width: '100%', height: '100%' }}
+          resizeMode="cover"
+          accessibilityLabel={profile.name}
+        />
+      )}
     </View>
   );
 }
@@ -355,6 +379,8 @@ function TypingDots() {
   );
 }
 
+const PHOTO_HEIGHT = 236;
+
 const styles = StyleSheet.create({
   serif: { fontFamily: fonts.brand, fontSize: 36, lineHeight: 42 },
   box: { borderRadius: radius[20], padding: 16, gap: 6 },
@@ -373,7 +399,7 @@ const styles = StyleSheet.create({
   },
   behind: { transform: [{ scale: 0.95 }, { translateY: 14 }], opacity: 0.9 },
   top: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, cursor: 'grab' } as object,
-  photo: { width: '100%', height: 236, backgroundColor: colors.pale },
+  photo: { width: '100%', height: PHOTO_HEIGHT, backgroundColor: colors.pale, overflow: 'hidden' },
   cardInfo: { padding: 14, gap: 8 },
   stamp: { position: 'absolute', top: 24, borderWidth: 3, borderRadius: radius[12], paddingHorizontal: 12, paddingVertical: 4 },
   likeStamp: { left: 20, borderColor: colors.black, backgroundColor: colors.yellow, transform: [{ rotate: '-12deg' }] },
