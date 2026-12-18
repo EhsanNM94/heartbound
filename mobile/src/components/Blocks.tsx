@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { images } from '../images';
 import { formatClock, formatLong, formatMoney, useSession } from '../session';
 import { useSurvey, WORDS_REQUIRED } from '../survey';
 import { colors, fonts, radius, type } from '../theme';
-import type { Block, BoxColor, Target } from '../data/types';
+import type { Block, BoxColor, ScreenId, Target } from '../data/types';
 import { Icon } from './Icon';
 import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
+import { FullAd, openAd, resetAds, SponsoredCard, useAdsOpened } from './Ads';
+import { Wrapped } from './Wrapped';
+import { PhoneCall } from './PhoneCall';
+import { SurveyForm, SurveySummary } from './SurveyForm';
 import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
 
@@ -222,17 +226,16 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
     case 'samProfile':
       return (
         <View style={{ gap: 12 }}>
-          <Image source={images.sam} style={styles.samPhoto} accessibilityLabel="Sam" />
+          <Image source={images.samWide} style={styles.samPhoto} resizeMode="cover" accessibilityLabel="Sam" />
           <View style={styles.wrapRow}>
             <Pill label="3 km away" />
             <Pill label="Night owl" />
             <Pill label="98% YOUR TYPE" dark />
           </View>
-          <Text style={[type.title, { color: colors.black }]}>Sam, 29</Text>
+          <Text style={[type.name, { color: colors.black }]}>Sam, 29</Text>
           <Text style={[type.body, { color: colors.black }]}>
-            Your obscure favorite band.{'\n'}Hates cilantro, just like you.{'\n'}Awake at 2 a.m.{'\n'}Would book that cabin.
+            Your obscure favorite band. Hates cilantro, just like you. Awake at 2 a.m. Would book that cabin. “I feel like we’d just get each other.”
           </Text>
-          <Text style={[type.body, { color: colors.muted }]}>“I feel like we’d just get each other.”</Text>
         </View>
       );
 
@@ -261,20 +264,16 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       return <Stats />;
 
     case 'bingo':
-      return (
-        <View style={styles.bingo}>
-          {block.items.map((item) => (
-            <View key={item} style={styles.bingoCell}>
-              <View style={{ flexShrink: 0 }}>
-                <Icon name="check" size={14} strokeWidth={2.8} />
-              </View>
-              <Text style={[type.caption, { fontFamily: fonts.bold, fontSize: 10.5, color: colors.black }]} numberOfLines={2}>
-                {item}
-              </Text>
-            </View>
-          ))}
-        </View>
-      );
+      return <Bingo items={block.items} />;
+
+    case 'journey':
+      return <Journey />;
+
+    case 'compare':
+      return <Compare />;
+
+    case 'keptCount':
+      return <KeptCount />;
 
     case 'callout':
       return (
@@ -286,9 +285,19 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'email':
       return (
-        <View style={[styles.box, { backgroundColor: colors.lavender }]}>
-          <Text style={[type.caption, { color: '#3f3f46' }]}>FROM  {block.from}</Text>
-          <Text style={[type.label, { fontSize: 18, lineHeight: 24, color: colors.black }]}>SUBJECT  {block.subject}</Text>
+        // Looks like an email in your inbox: sender, subject, then the message itself.
+        <View style={[styles.box, { backgroundColor: colors.white, gap: 8 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={styles.mailIcon}>
+              <Icon name="mail" size={18} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[type.labelSmall, { color: colors.black }]}>{block.from}</Text>
+              <Text style={[type.caption, { color: colors.muted }]}>to Alex · just now</Text>
+            </View>
+          </View>
+          <Text style={[type.label, { color: colors.black }]}>{block.subject}</Text>
+          {!!block.body && <Text style={[type.body, { color: colors.black }]}>{block.body}</Text>}
         </View>
       );
 
@@ -323,7 +332,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
         <View style={styles.admirers} accessibilityLabel="Seven people who liked you">
           {/* Seven different people (Alex is you, so not among them). */}
           {(['maya', 'samCard', 'nina', 'luca', 'jules', 'leoCard', 'cat'] as const).map((k, i) => (
-            <Image key={i} source={images[k]} style={styles.admirer} blurRadius={block.blurred ? 6 : 0} />
+            <Image key={i} source={images[k]} style={[styles.admirer, i > 0 && { marginLeft: -14 }]} blurRadius={block.blurred ? 6 : 0} />
           ))}
         </View>
       );
@@ -338,6 +347,49 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'keyboard':
       return <ScriptedKeyboard go={go} />;
+
+    case 'ad':
+      return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} compact />;
+
+    case 'wrapped':
+      return <Wrapped bingo={block.bingo} go={go} />;
+
+    case 'call':
+      return (
+        <PhoneCall number={block.number} outcome={block.outcome} outcomeDetail={block.outcomeDetail} ringFor={block.ringFor} onHold={block.onHold}>
+          {block.then.map((b, i) => (
+            <BlockView key={i} block={b} go={go} />
+          ))}
+        </PhoneCall>
+      );
+
+    case 'status': {
+      const st = {
+        active: { label: 'Active', dot: '#16a34a' },
+        processing: { label: 'Processing…', dot: colors.yellow },
+        cancelled: { label: 'Cancelled', dot: colors.black },
+      }[block.state];
+      return (
+        <View style={styles.status} accessibilityLabel={`Subscription status: ${st.label}`}>
+          <View style={[styles.statusDot, { backgroundColor: st.dot }]} />
+          <Text style={[type.caption, { color: colors.muted }]}>SUBSCRIPTION</Text>
+          <Text style={[type.labelSmall, { color: colors.black, flex: 1 }]}>{st.label}</Text>
+          {!!block.note && <Text style={[type.caption, { color: colors.muted }]}>{block.note}</Text>}
+        </View>
+      );
+    }
+
+    case 'finalCount':
+      return <FinalCount />;
+
+    case 'fullAd':
+      return <FullAd go={go} />;
+
+    case 'surveyForm':
+      return <SurveyForm go={go} />;
+
+    case 'surveySummary':
+      return <SurveySummary />;
 
     case 'swipe':
       return <DiscoveryDeck go={go} />;
@@ -387,20 +439,25 @@ type ThreadMessage = Extract<Block, { t: 'thread' }>['messages'][number];
 function ChatThread({ messages, typingLabel }: { messages: ThreadMessage[]; typingLabel?: string }) {
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
+  // Your own lines are never sent for you: they wait in the compose bar until you tap Send.
+  const draft = shown < messages.length && messages[shown].from === 'you' ? messages[shown] : undefined;
   useEffect(() => {
     if (shown >= messages.length) {
       setTyping(!!typingLabel);
       return;
     }
     const next = messages[shown];
-    const them = next.from === 'them';
-    setTyping(them);
+    if (next.from === 'you') {
+      setTyping(false);
+      return;
+    }
+    setTyping(true);
     const t = setTimeout(
       () => {
         setTyping(false);
         setShown((n) => n + 1);
       },
-      them ? Math.min(2200, 700 + next.text.length * 30) : 900,
+      Math.min(2200, 700 + next.text.length * 30),
     );
     return () => clearTimeout(t);
   }, [shown, messages, typingLabel]);
@@ -418,6 +475,20 @@ function ChatThread({ messages, typingLabel }: { messages: ThreadMessage[]; typi
             <TypingDots />
           </View>
           {shown >= messages.length && !!typingLabel && <Text style={[type.caption, { color: colors.muted, marginLeft: 40 }]}>{typingLabel}</Text>}
+        </View>
+      )}
+      {draft && (
+        <View style={styles.compose}>
+          <Text style={[type.body, { color: colors.black, flex: 1 }]} accessibilityLabel={`Your message: ${draft.text}`}>
+            {draft.text}
+          </Text>
+          <Pressable onPress={() => setShown((n) => n + 1)} accessibilityRole="button" accessibilityLabel="Send message">
+            {({ pressed }) => (
+              <Raised radius={20} offset={3} pressed={pressed} style={styles.sendButton}>
+                <Icon name="send" size={18} />
+              </Raised>
+            )}
+          </Pressable>
         </View>
       )}
     </View>
@@ -463,6 +534,117 @@ function Gate({ seconds, onDone }: { seconds: number; onDone: () => void }) {
         <View style={[styles.trackFill, { width: `${((seconds - left) / seconds) * 100}%` }]} />
       </View>
     </View>
+  );
+}
+
+/** 11: bingo ticks only the patterns this run actually hit. */
+function Bingo({ items }: { items: { label: string; seenOn: ScreenId[] }[] }) {
+  const { visited } = useSession();
+  const hits = items.filter((i) => i.seenOn.some((s) => visited.includes(s))).length;
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={[type.small, { color: colors.muted }]}>
+        You ran into {hits} of {items.length}.{hits === items.length ? ' Full card. Congratulations, sort of.' : ''}
+      </Text>
+      <View style={styles.bingo}>
+        {items.map((item) => {
+          const hit = item.seenOn.some((s) => visited.includes(s));
+          return (
+            <View key={item.label} style={[styles.bingoCell, !hit && styles.bingoMiss]} accessibilityLabel={`${item.label}: ${hit ? 'seen' : 'not seen'}`}>
+              <View style={{ flexShrink: 0, opacity: hit ? 1 : 0 }}>
+                <Icon name="check" size={14} strokeWidth={2.8} />
+              </View>
+              <Text style={[type.caption, { fontFamily: fonts.bold, fontSize: 10.5, color: hit ? colors.black : colors.muted }]} numberOfLines={2}>
+                {item.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** 11: what this particular run cost you. */
+function Journey() {
+  const { revealTaps, taps, visits, visited, kept } = useSession();
+  const ads = useAdsOpened();
+  const rows: [string, string][] = [
+    ['Taps', String(revealTaps ?? taps)],
+    ['Screens seen', `${visited.length} different, ${visits} in total`],
+    ['Times we kept you', kept === 0 ? 'Never. Impressive.' : String(kept)],
+    ['Ads opened', ads === 0 ? 'None' : `${ads} (≈ $${(ads * 0.02).toFixed(2)} for us)`],
+  ];
+  return (
+    <View style={styles.kv}>
+      {rows.map(([k, v]) => (
+        <View key={k} style={styles.kvRow}>
+          <Text style={[type.body, { color: colors.muted, flex: 1 }]}>{k}</Text>
+          <Text style={[type.labelSmall, { color: colors.black, flex: 1.3 }]}>{v}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** 12A: the fair cancellation against the run you just had. */
+function Compare() {
+  const { revealTaps, elapsed } = useSession();
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={[styles.box, styles.stat, { flex: 1, backgroundColor: colors.lavender }]}>
+        <Text style={[type.caption, { color: colors.black }]}>THIS WAY</Text>
+        <Text style={[type.name, { color: colors.black }]}>1 tap</Text>
+      </View>
+      <View style={[styles.box, styles.stat, { flex: 1, backgroundColor: colors.yellow }]}>
+        <Text style={[type.caption, { color: colors.black }]}>HEARTBOUND’S WAY</Text>
+        <Text style={[type.name, { color: colors.black }]}>{revealTaps ?? '–'} taps</Text>
+        <Text style={[type.caption, { color: colors.black }]}>{formatLong(elapsed)}</Text>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * DONE: the final cancellation. The hidden counter stops here and its two
+ * numbers count up from zero, so you finally see what the whole time cost.
+ */
+function FinalCount() {
+  const { elapsed, revenue, revealTaps, taps } = useSession();
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const id = setInterval(() => {
+      const k = Math.min(1, (Date.now() - start) / 1600);
+      setP(1 - Math.pow(1 - k, 3));
+      if (k >= 1) clearInterval(id);
+    }, 30);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={[styles.box, styles.stat, { backgroundColor: colors.lavender }]}>
+        <Text style={[type.caption, { color: colors.black }]}>TIME IT TOOK YOU TO LEAVE</Text>
+        <Text style={[styles.serif, { fontSize: 34, lineHeight: 40, color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatLong(Math.round(elapsed * p))}</Text>
+        <Text style={[type.small, { color: colors.black }]}>{revealTaps ?? taps} {(revealTaps ?? taps) === 1 ? 'tap' : 'taps'}. A fair app needs one.</Text>
+      </View>
+      <View style={[styles.box, styles.stat, { backgroundColor: colors.yellow }]}>
+        <Text style={[type.caption, { color: colors.black }]}>WHAT HEARTBOUND EARNED MEANWHILE</Text>
+        <Text style={[styles.serif, { fontSize: 34, lineHeight: 40, color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue * p)}</Text>
+        <Text style={[type.small, { color: colors.black }]}>From your attention alone. Simulated, but not by much.</Text>
+      </View>
+    </View>
+  );
+}
+
+/** KEEP: count the times the prominent button won. */
+function KeptCount() {
+  const { kept } = useSession();
+  if (kept <= 1) return null;
+  return (
+    <Text style={[type.labelSmall, { color: colors.black }]}>
+      That’s {kept} times now. We’re keeping count, even if you aren’t.
+    </Text>
   );
 }
 
@@ -516,82 +698,71 @@ function ProfileCardBody({ go }: { go: Go }) {
 
       <View style={styles.divider} />
       <Text style={[type.caption, { color: colors.muted }]}>ACCOUNT & PREFERENCES</Text>
-      <MenuRow label="Edit profile" icon="pencil" onPress={() => go('AD')} />
+      <MenuRow
+        label="Edit profile"
+        icon="pencil"
+        onPress={() => {
+          openAd();
+          go('AD');
+        }}
+      />
       <MenuRow label="Love settings" sub="Preferences, privacy and membership" icon="sliders" onPress={() => go('P1')} />
       <MenuRow label="Help Centre" icon="info" onPress={() => go('08')} />
     </View>
   );
 }
 
-const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
 /**
- * 07A: the prototype's onscreen keyboard. Every letter or Space reveals the next
- * character of Heartbound's own 5-word script; Delete removes one. On the web
- * (and with a hardware keyboard) letter, number and punctuation keys work too.
+ * 07A: the user types with the phone's own keyboard, but every character they
+ * enter only reveals the next character of Heartbound's 5-word script;
+ * deleting removes one. Whatever you type, the text says what we want.
  */
 function ScriptedKeyboard({ go }: { go: Go }) {
   const survey = useSurvey();
   const { type: reveal, erase } = survey;
 
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Backspace' || e.key === 'Delete') {
-        e.preventDefault();
-        erase();
-      } else if (e.key.length === 1) {
-        e.preventDefault();
-        reveal();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [reveal, erase]);
+  const onChange = (next: string) => {
+    const diff = next.length - survey.text.length;
+    for (let i = 0; i < diff; i++) reveal();
+    for (let i = 0; i < -diff; i++) erase();
+  };
 
   return (
     <View style={{ gap: 10 }}>
       <Text style={[type.label, { color: colors.black }]}>Your reason · at least {WORDS_REQUIRED} words</Text>
-      <View style={styles.textArea} accessibilityLabel="Your reason" accessibilityHint="Each key reveals the next word of a prewritten script">
-        <Text style={[type.body, { color: colors.black }]}>
-          {survey.text}
-          <Text style={{ color: colors.lavender }}>|</Text>
-        </Text>
-      </View>
+      <TextInput
+        value={survey.text}
+        onChangeText={onChange}
+        multiline
+        autoFocus
+        autoCorrect={false}
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="Tell us why you want to leave. Make it heartfelt."
+        placeholderTextColor={colors.muted}
+        accessibilityLabel="Your reason"
+        style={[styles.textArea, type.body, { color: colors.black, textAlignVertical: 'top' }]}
+      />
       <Text style={[type.caption, { color: colors.muted }]}>
         {survey.words} / {WORDS_REQUIRED} words
       </Text>
       {!!survey.validation && <Text style={[type.small, { color: '#be123c' }]}>{survey.validation}</Text>}
 
-      <View style={styles.keys}>
-        {KEY_ROWS.map((row) => (
-          <View key={row} style={styles.keyRow}>
-            {row.split('').map((k) => (
-              <Pressable key={k} onPress={reveal} accessibilityRole="keyboardkey" accessibilityLabel={k} style={({ pressed }) => [styles.key, pressed && { backgroundColor: colors.lavender }]}>
-                <Text style={[type.labelSmall, { color: colors.black }]}>{k}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <Pressable onPress={reveal} accessibilityRole="keyboardkey" style={({ pressed }) => [styles.wideKey, { flex: 2.8 }, pressed && { backgroundColor: colors.lavender }]}>
-            <Text style={[type.labelSmall, { color: colors.black }]}>Space</Text>
-          </Pressable>
-          <Pressable onPress={erase} accessibilityRole="keyboardkey" style={({ pressed }) => [styles.wideKey, { flex: 1 }, pressed && { backgroundColor: colors.lavender }]}>
-            <Text style={[type.labelSmall, { color: colors.black }]}>Delete</Text>
-          </Pressable>
-        </View>
-      </View>
-
       {survey.complete ? (
-        <Button label="Submit feedback" variant="yellow" onPress={() => go('07D')} />
+        <Button label="Save and return to the survey" variant="yellow" onPress={() => go('07')} />
       ) : (
         <Pressable onPress={survey.submitTooEarly} accessibilityRole="button" accessibilityState={{ disabled: true }}>
-          <Button label="Submit feedback" variant="disabled" note={`Unlocks at ${WORDS_REQUIRED} words.`} />
+          <Button label="Save and return to the survey" variant="disabled" note={`Unlocks at ${WORDS_REQUIRED} words.`} />
         </Pressable>
       )}
-      <Button label="Choose a different reason" variant="link" onPress={() => go('07')} />
+      <Button
+        label="Choose a different reason"
+        variant="link"
+        onPress={() => {
+          survey.setAnswer('reason', undefined);
+          go('07');
+        }}
+      />
     </View>
   );
 }
@@ -628,7 +799,8 @@ function MissionCard({ go }: { go: Go }) {
         icon="chevron"
         onPress={() => {
           restart();
-          go({ reset: true, to: 'P0' });
+          resetAds();
+          go({ resetAll: true, to: 'P0' });
         }}
       />
       <Text style={[type.caption, { color: colors.muted }]}>Fictional subscription. No real charges or personal data.</Text>
@@ -641,6 +813,21 @@ const styles = StyleSheet.create({
   box: { borderRadius: radius[20], padding: 16, gap: 6 },
   serif: { fontFamily: fonts.brand, fontSize: 40, lineHeight: 46 },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  compose: {
+    marginTop: 4,
+    minHeight: 52,
+    borderWidth: 1.5,
+    borderColor: colors.field,
+    borderRadius: 26,
+    backgroundColor: colors.white,
+    paddingLeft: 16,
+    paddingRight: 6,
+    paddingVertical: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   // Form controls (choices, inputs, menu rows) use a light rule. Ink outlines are for buttons.
   option: {
     minHeight: 48,
@@ -695,7 +882,7 @@ const styles = StyleSheet.create({
   chatRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
   chatAvatar: { width: 32, height: 32, borderRadius: 16 },
   chatHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.field },
-  samPhoto: { width: '100%', aspectRatio: 1, borderRadius: radius[20] },
+  samPhoto: { width: '100%', height: 156, borderRadius: radius[20] },
   menuRow: {
     height: 48,
     borderWidth: 1.5,
@@ -721,8 +908,10 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   stat: { minHeight: 84, justifyContent: 'center' },
-  admirers: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  admirer: { width: 72, height: 84, borderRadius: 40 },
+  bingoMiss: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.field, borderStyle: 'dashed' },
+  // One overlapping row, like a "liked by" stack, so the screen fits without scrolling.
+  admirers: { flexDirection: 'row' },
+  admirer: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: colors.paper },
   textArea: {
     minHeight: 88,
     borderWidth: 2,
@@ -731,28 +920,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     padding: 12,
   },
-  keys: { gap: 6 },
-  keyRow: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  key: {
-    flex: 1,
-    maxWidth: 34,
-    height: 34,
-    borderWidth: 2,
-    borderColor: colors.black,
-    borderRadius: 17,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wideKey: {
-    height: 36,
-    borderWidth: 2,
-    borderColor: colors.black,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  mailIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.pale, alignItems: 'center', justifyContent: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius[12], backgroundColor: colors.white },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
   mission: { backgroundColor: colors.paper, borderRadius: radius[24], padding: 20, gap: 14 },
   plan: { backgroundColor: colors.black, borderRadius: radius[20], padding: 16, gap: 8 },
   hint: { backgroundColor: colors.yellow, borderRadius: radius[12], padding: 12, gap: 6 },

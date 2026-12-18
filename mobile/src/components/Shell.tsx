@@ -1,17 +1,18 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { navDirection } from '../navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatClock, formatMoney, useSession } from '../session';
 import { colors, fonts, radius, type } from '../theme';
 import type { Crumb, Screen, Target } from '../data/types';
 import { Icon, IconName } from './Icon';
 import { Raised } from './ui';
+import { openAd } from './Ads';
 
 /**
  * The mobile app shell from the "Mobile · … · 430 × 932" frames:
- * header, time & revenue counter, breadcrumb, scrollable content and the
+ * header, breadcrumb, scrollable content and the
  * fixed four-tab bottom navigation. The introduction uses a lighter shell
- * with no counter and no tabs.
+ * with no tabs. Time and revenue are not shown while playing; the reveal (11) shows them.
  */
 export function Shell({ screen, go, children }: { screen: Screen; go: (to: Target) => void; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -24,9 +25,9 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
           </Text>
           <Text style={[type.caption, { color: colors.muted, textAlign: 'right', fontSize: 11, lineHeight: 14 }]}>A CRITICAL{'\n'}DESIGN EXPERIENCE</Text>
         </View>
-        <Breadcrumb crumbs={screen.crumbs} go={go} />
+        <Breadcrumb crumbs={screen.crumbs} go={go} back={false} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
-          {children}
+          <Enter>{children}</Enter>
         </ScrollView>
       </View>
     );
@@ -47,8 +48,17 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
             )}
           </Pressable>
         ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {/* The way out of the whole simulation lives in the header, so screens never need to scroll for it. */}
+          <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link">
+            {({ pressed }) => <Text style={[type.caption, { color: colors.navInactive, textDecorationLine: 'underline' }, pressed && { opacity: 0.5 }]}>Exit experience</Text>}
+          </Pressable>
           <Pressable
-            onPress={() => go('AD')}
+            onPress={() => {
+              // The "notification" is always an ad.
+              openAd();
+              go('AD');
+            }}
             style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
             accessibilityLabel="Notifications"
             hitSlop={6}
@@ -56,15 +66,16 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
             <Icon name="bell" color={colors.white} />
             <View style={styles.bellDot} />
           </Pressable>
+          </View>
         )}
       </View>
 
-      <TimeAndRevenue />
+      {/* Time and revenue stay hidden while you play; they are revealed on the final screen (11). */}
 
       {screen.crumbs.length > 0 && <Breadcrumb crumbs={screen.crumbs} go={go} />}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {children}
+        <Enter>{children}</Enter>
       </ScrollView>
 
       <BottomTabs screen={screen} go={go} bottomInset={insets.bottom} />
@@ -72,19 +83,27 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
   );
 }
 
-function TimeAndRevenue() {
-  const { elapsed, revenue, stopped } = useSession();
+/**
+ * Screen transition: the content glides in from the side you are moving
+ * towards (right when going forward, left when going back) and fades up,
+ * while the header, breadcrumb and tabs stay put like a native app.
+ */
+function Enter({ children }: { children: React.ReactNode }) {
+  const t = useRef(new Animated.Value(0)).current;
+  const from = useRef(navDirection === 'back' ? -28 : 28).current;
+  useEffect(() => {
+    Animated.timing(t, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [t]);
   return (
-    <View style={styles.counter}>
-      <View style={styles.elapsed}>
-        <Icon name="clock" size={20} color={colors.white} />
-        <Text style={[type.body, { color: colors.white, fontVariant: ['tabular-nums'] }]}>{formatClock(elapsed)}</Text>
-      </View>
-      <View style={styles.revenue}>
-        <Text style={[type.caption, { color: colors.yellow }]}>{stopped ? 'COUNTER STOPPED' : 'COMPANY EARNED'}</Text>
-        <Text style={[styles.revenueValue, { fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue)}</Text>
-      </View>
-    </View>
+    <Animated.View
+      style={{
+        gap: 12,
+        opacity: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0.85, 1] }),
+        transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
@@ -93,11 +112,18 @@ function TimeAndRevenue() {
  * jump back to, then the current location in bold and underlined. The current
  * item has no fill, so it doesn't read as a button.
  */
-function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void }) {
+function Breadcrumb({ crumbs, go, back = true }: { crumbs: Crumb[]; go: (to: Target) => void; back?: boolean }) {
   const parents = crumbs.slice(0, -1);
   const current = crumbs[crumbs.length - 1];
   return (
     <View style={styles.crumbs} accessibilityRole="toolbar" accessibilityLabel="Breadcrumb">
+      {back && (
+        // Back to the previous step, like a native back button.
+        <Pressable onPress={() => go('back')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back to the previous step" style={({ pressed }) => [styles.back, pressed && { opacity: 0.5 }]}>
+          <Icon name="back" size={16} color={colors.white} strokeWidth={2.6} />
+          <Text style={[type.caption, { color: colors.white, fontFamily: fonts.bold }]}>Back</Text>
+        </Pressable>
+      )}
       {parents.map((p) => (
         <React.Fragment key={p.label}>
           <Pressable
@@ -167,31 +193,7 @@ const styles = StyleSheet.create({
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   prefs: { width: 40, height: 40, borderRadius: radius[12], backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral },
-  counter: {
-    marginTop: 8,
-    marginHorizontal: 16,
-    height: 44,
-    borderWidth: 1,
-    borderColor: colors.muted,
-    borderRadius: radius[20],
-    paddingLeft: 12,
-    paddingRight: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  elapsed: { flexDirection: 'row', alignItems: 'center', gap: 6, width: 84 },
-  revenue: {
-    flex: 1,
-    height: 36,
-    backgroundColor: colors.black,
-    borderRadius: radius[24],
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  revenueValue: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.yellow },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 10, marginRight: 2, borderRightWidth: 1, borderRightColor: colors.line, height: 24 },
   crumbs: {
     height: 44,
     marginTop: 8,
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius[12],
     backgroundColor: colors.black,
-    paddingLeft: 12,
+    paddingLeft: 8,
     paddingRight: 5,
     flexDirection: 'row',
     alignItems: 'center',
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
   crumb: { height: 42, justifyContent: 'center', flexShrink: 1 },
   crumbCurrent: { flex: 1, height: 32, justifyContent: 'center' },
   crumbCurrentText: { fontFamily: fonts.extraBold, color: colors.lavender, textDecorationLine: 'underline' },
-  scroll: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
+  scroll: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16, gap: 12 },
   tabBar: { backgroundColor: colors.black, flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 4 },
   tab: { flex: 1, height: 56, borderRadius: radius[20], alignItems: 'center', justifyContent: 'center', gap: 4 },
   badge: {

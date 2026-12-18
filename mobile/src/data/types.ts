@@ -1,5 +1,6 @@
 import type { ButtonVariant } from '../components/ui';
 import type { IconName } from '../components/Icon';
+import type { AdId } from '../components/Ads';
 
 /** Every screen id from the Figma mobile prototype (frame name, e.g. "Mobile · 07A · …"). */
 export type ScreenId =
@@ -9,7 +10,7 @@ export type ScreenId =
   | '07' | '07A' | '07B' | '07C' | '07D' | '07R' | '07Cost' | '07Unused'
   | '08' | '08A' | '08B' | '08C' | '08D' | '08E' | '08F' | '08G' | '08H'
   | '09' | '09A' | '10' | '10A' | '10B' | '10C' | '11' | '12' | '12A' | '12B' | '12C'
-  | 'AD' | 'KEEP' | 'DATA' | 'DATAOK' | 'INBOX';
+  | 'AD' | 'KEEP' | 'DATA' | 'DATAOK' | 'INBOX' | 'LOCKED' | 'DONE';
 
 /**
  * A navigation target, mirroring the prototype's interactions:
@@ -23,9 +24,11 @@ export type Target =
   | ScreenId
   | 'back'
   | { ifComplete: ScreenId; otherwise: ScreenId }
-  | { reset: true; to: ScreenId };
+  | { reset: true; to: ScreenId }
+  /** Clears every survey answer, not only the explanation. */
+  | { resetAll: true; to: ScreenId };
 
-export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard';
+export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'samWide' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard' | 'adCancelco' | 'adGhostly' | 'adLoneli' | 'adRebound';
 
 export type BoxColor = 'yellow' | 'lavender' | 'pale' | 'coral' | 'white' | 'black';
 
@@ -56,9 +59,21 @@ export type Block =
   | { t: 'options'; items: { label: string; to: Target }[] }
   | { t: 'kv'; rows: [string, string][] }
   | { t: 'stats' }
-  | { t: 'bingo'; items: string[] }
+  | { t: 'bingo'; items: { label: string; seenOn: ScreenId[] }[] }
+  | { t: 'journey' }
+  | { t: 'surveyForm' }
+  | { t: 'ad'; ad: AdId; kicker?: string }
+  | { t: 'fullAd' }
+  | { t: 'finalCount' }
+  /** Where your subscription really stands, so the last steps are easy to follow. */
+  | { t: 'status'; state: 'active' | 'processing' | 'cancelled'; note?: string }
+  | { t: 'call'; number: string; outcome: string; outcomeDetail: string; ringFor?: number; onHold?: boolean; then: Block[] }
+  | { t: 'wrapped'; bingo: { label: string; seenOn: ScreenId[] }[] }
+  | { t: 'surveySummary' }
+  | { t: 'compare' }
+  | { t: 'keptCount' }
   | { t: 'callout'; title: string; body: string }
-  | { t: 'email'; from: string; subject: string }
+  | { t: 'email'; from: string; subject: string; body?: string }
   | { t: 'image'; image: ImageKey }
   | { t: 'gate'; seconds: number; to: ScreenId }
   | { t: 'reference'; label: string; code: string }

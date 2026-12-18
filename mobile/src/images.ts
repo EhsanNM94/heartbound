@@ -14,7 +14,12 @@ export const images: Record<ImageKey, ImageSourcePropType> = {
   jules: require('../assets/images/jules.png'),
   // Discovery card crops (faces kept in frame).
   samCard: require('../assets/images/sam-card.jpg'),
+  samWide: require('../assets/images/sam-wide.jpg'),
   leoCard: require('../assets/images/leo-card.jpg'),
+  adCancelco: require('../assets/images/ad-cancelco.png'),
+  adGhostly: require('../assets/images/ad-ghostly.jpg'),
+  adLoneli: require('../assets/images/ad-loneli.jpg'),
+  adRebound: require('../assets/images/ad-rebound.jpg'),
   // Photos supplied by Anastasia (2026-12-18).
   sofiaCard: require('../assets/images/sofia-card.jpg'),
   elenaCard: require('../assets/images/elena-card.jpg'),

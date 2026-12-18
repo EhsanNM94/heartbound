@@ -3,28 +3,30 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { images } from '../images';
 import { colors, fonts, radius, type } from '../theme';
 import type { ImageKey, Target } from '../data/types';
+import { openAd } from './Ads';
+import { Icon } from './Icon';
 
 type Go = (to: Target | undefined) => void;
 
 /*
- * Messages inbox (Figma "Mobile · Messages inbox", 196:6247). In the prototype
- * only Sam is wired (to 06), so only Sam's match and conversation are tappable;
- * the other rows are plain list items without press feedback.
+ * Messages inbox (Figma "Mobile · Messages inbox", 196:6247). Sam opens the
+ * chat (06), as in the prototype. Every other match and conversation opens the
+ * "Replies are Premium" paywall (LOCKED): a reminder of what cancelling costs.
  */
 
 const MATCHES: { name: string; image: ImageKey; to?: Target; ring?: boolean }[] = [
-  { name: 'Maya', image: 'maya', ring: true },
-  { name: 'Luca', image: 'luca' },
+  { name: 'Maya', image: 'maya', to: 'LOCKED', ring: true },
+  { name: 'Luca', image: 'luca', to: 'LOCKED' },
   { name: 'Sam', image: 'sam', to: '06' },
-  { name: 'Nina', image: 'nina' },
+  { name: 'Nina', image: 'nina', to: 'LOCKED' },
 ];
 
 const CONVERSATIONS: { name: string; image: ImageKey; text: string; time: string; unread?: number; to?: Target }[] = [
   { name: 'Sam', image: 'sam', text: 'I thought we had something.', time: 'Now', unread: 2, to: '06' },
-  { name: 'Maya', image: 'maya', text: 'Coffee this weekend?', time: '2h', unread: 1 },
-  { name: 'Luca', image: 'luca', text: 'That sounds like a plan.', time: '3h' },
-  { name: 'Nina', image: 'nina', text: 'I had a great time.', time: 'Yesterday' },
-  { name: 'Jules', image: 'jules', text: 'Send me that playlist!', time: 'Yesterday' },
+  { name: 'Maya', image: 'maya', to: 'LOCKED', text: 'Coffee this weekend?', time: '2h', unread: 1 },
+  { name: 'Luca', image: 'luca', to: 'LOCKED', text: 'That sounds like a plan.', time: '3h' },
+  { name: 'Nina', image: 'nina', to: 'LOCKED', text: 'I had a great time.', time: 'Yesterday' },
+  { name: 'Jules', image: 'jules', to: 'LOCKED', text: 'Send me that playlist!', time: 'Yesterday' },
 ];
 
 export function Inbox({ go }: { go: Go }) {
@@ -73,16 +75,45 @@ export function Inbox({ go }: { go: Go }) {
               </View>
             </View>
           );
-          return c.to ? (
-            <Pressable key={c.name} onPress={() => go(c.to)} accessibilityRole="button" style={({ pressed }) => pressed && { opacity: 0.6 }}>
+          const item = c.to ? (
+            <Pressable key={c.name} onPress={() => go(c.to)} accessibilityRole="button" accessibilityLabel={`Open chat with ${c.name}`} style={({ pressed }) => pressed && { opacity: 0.6 }}>
               {row}
             </Pressable>
           ) : (
             <View key={c.name}>{row}</View>
           );
+          // A sponsored "conversation" hides between real ones.
+          return i === 1 ? [<SponsoredRow key="ad" go={go} />, item] : item;
         })}
       </View>
     </View>
+  );
+}
+
+function SponsoredRow({ go }: { go: Go }) {
+  return (
+    <Pressable
+      onPress={() => {
+        openAd('ghostly');
+        go('AD');
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Sponsored message from Ghostly VPN"
+      style={({ pressed }) => pressed && { opacity: 0.6 }}
+    >
+      <View style={[styles.row, styles.divider]}>
+        <View style={[styles.avatar, { backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' }]}>
+          <Icon name="ghost" size={28} color={colors.yellow} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[type.label, { color: colors.black }]}>Ghostly VPN</Text>
+          <Text style={[type.body, { color: colors.black }]} numberOfLines={1}>
+            Your ex just viewed your profile. Hide now.
+          </Text>
+        </View>
+        <Text style={[type.caption, { color: colors.muted }]}>Sponsored</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -90,11 +121,11 @@ const styles = StyleSheet.create({
   matchesHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   matches: { flexDirection: 'row', justifyContent: 'space-between' },
   match: { alignItems: 'center', gap: 6 },
-  matchPhoto: { width: 80, height: 80, borderRadius: 40 },
+  matchPhoto: { width: 64, height: 64, borderRadius: 32 },
   ring: { borderWidth: 3, borderColor: colors.lavender },
   list: { backgroundColor: colors.paper, borderRadius: radius[24], paddingHorizontal: 16, paddingVertical: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   divider: { borderTopWidth: 1, borderTopColor: colors.field },
-  avatar: { width: 56, height: 56, borderRadius: 28 },
+  avatar: { width: 48, height: 48, borderRadius: 24 },
   unread: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
 });
