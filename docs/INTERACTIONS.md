@@ -104,5 +104,6 @@ These go beyond the Figma prototype and live only in the app (`mobile/`):
 - **Hidden counter.** The time and revenue counter is no longer in the header. It keeps running out of sight and is revealed on 11 ("We were counting the whole time").
 - **Progress bar** under the goal strip, from the step number (n / 12).
 - **You send your own messages.** In the chats (06 Sam, 08D Dennis) your line waits in a compose bar until you tap Send; only the other side types by itself.
+- **Ads.** Five fictional advertisers (Heartbound Spotlight/Leo, Ghostly VPN, Rebound Coffee Co., Loneli, CancelCo) rotate in the sponsored card under each screen, appear inline on 02A, 08B and 09, as a sponsored row in Messages, and behind the bell and "Edit profile". AD shows the tapped ad in full: "Why this ad?", a CTA that only earns Heartbound money, and a Close button locked for 5 seconds. The reveal counts ads opened.
 - **Locked chats.** In Messages, every match except Sam opens "Replies are Premium" (`LOCKED`), which pushes towards KEEP.
 - **Personal reveal.** 11 shows your own taps, screens seen, times kept and ads opened, and the bingo ticks only the patterns you actually ran into. KEEP counts how often you were kept. 12A compares one tap with the taps you needed.

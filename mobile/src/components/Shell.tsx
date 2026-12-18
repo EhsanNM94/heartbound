@@ -5,6 +5,7 @@ import { colors, fonts, radius, type } from '../theme';
 import type { Crumb, Screen, Target } from '../data/types';
 import { Icon, IconName } from './Icon';
 import { Raised } from './ui';
+import { openAd } from './Ads';
 
 /**
  * The mobile app shell from the "Mobile · … · 430 × 932" frames:
@@ -47,7 +48,11 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
           </Pressable>
         ) : (
           <Pressable
-            onPress={() => go('AD')}
+            onPress={() => {
+              // The "notification" is always an ad.
+              openAd();
+              go('AD');
+            }}
             style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
             accessibilityLabel="Notifications"
             hitSlop={6}

@@ -3,6 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { images } from '../images';
 import { colors, fonts, radius, type } from '../theme';
 import type { ImageKey, Target } from '../data/types';
+import { openAd } from './Ads';
+import { Icon } from './Icon';
 
 type Go = (to: Target | undefined) => void;
 
@@ -73,16 +75,45 @@ export function Inbox({ go }: { go: Go }) {
               </View>
             </View>
           );
-          return c.to ? (
+          const item = c.to ? (
             <Pressable key={c.name} onPress={() => go(c.to)} accessibilityRole="button" accessibilityLabel={`Open chat with ${c.name}`} style={({ pressed }) => pressed && { opacity: 0.6 }}>
               {row}
             </Pressable>
           ) : (
             <View key={c.name}>{row}</View>
           );
+          // A sponsored "conversation" hides between real ones.
+          return i === 1 ? [<SponsoredRow key="ad" go={go} />, item] : item;
         })}
       </View>
     </View>
+  );
+}
+
+function SponsoredRow({ go }: { go: Go }) {
+  return (
+    <Pressable
+      onPress={() => {
+        openAd('ghostly');
+        go('AD');
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Sponsored message from Ghostly VPN"
+      style={({ pressed }) => pressed && { opacity: 0.6 }}
+    >
+      <View style={[styles.row, styles.divider]}>
+        <View style={[styles.avatar, { backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' }]}>
+          <Icon name="ghost" size={28} color={colors.yellow} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[type.label, { color: colors.black }]}>Ghostly VPN</Text>
+          <Text style={[type.body, { color: colors.black }]} numberOfLines={1}>
+            Your ex just viewed your profile. Hide now.
+          </Text>
+        </View>
+        <Text style={[type.caption, { color: colors.muted }]}>Sponsored</Text>
+      </View>
+    </Pressable>
   );
 }
 

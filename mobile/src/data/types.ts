@@ -1,5 +1,6 @@
 import type { ButtonVariant } from '../components/ui';
 import type { IconName } from '../components/Icon';
+import type { AdId } from '../components/Ads';
 
 /** Every screen id from the Figma mobile prototype (frame name, e.g. "Mobile · 07A · …"). */
 export type ScreenId =
@@ -61,6 +62,8 @@ export type Block =
   | { t: 'bingo'; items: { label: string; seenOn: ScreenId[] }[] }
   | { t: 'journey' }
   | { t: 'surveyForm' }
+  | { t: 'ad'; ad: AdId; kicker?: string }
+  | { t: 'fullAd' }
   | { t: 'surveySummary' }
   | { t: 'compare' }
   | { t: 'keptCount' }

@@ -4,7 +4,7 @@ import { useSession } from '../session';
 import { colors, fonts, radius, type } from '../theme';
 import { useGo } from '../navigation';
 import type { Screen } from '../data/types';
-import { SponsoredCard } from './Ads';
+import { adForScreen, SponsoredCard } from './Ads';
 import { BlockView } from './Blocks';
 import { Shell } from './Shell';
 import { Pill } from './ui';
@@ -91,7 +91,7 @@ export function ScreenView({ screen }: { screen: Screen }) {
         ))}
       </View>
 
-      <SponsoredCard onPress={() => go('AD')} />
+      {screen.id !== 'AD' && !screen.blocks.some((b) => b.t === 'ad') && <SponsoredCard ad={adForScreen(screen.id)} go={go} />}
 
       <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link" style={styles.exit}>
         {({ pressed }) => <Text style={[type.small, styles.exitText, pressed && { opacity: 0.5 }]}>Exit experience</Text>}

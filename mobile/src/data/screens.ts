@@ -115,6 +115,7 @@ const list: Screen[] = [
     blocks: [
       { t: 'admirers', blurred: true },
       { t: 'box', color: 'lavender', title: 'Look at everything you’re giving up.', body: 'Unlimited possibilities. People you haven’t met.\nThe very comforting illusion of being in demand.' },
+      { t: 'ad', ad: 'loneli', kicker: 'FOR LONELY NIGHTS' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
       { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: false, to: '02A' },
       { t: 'button', label: 'Continue cancelling', variant: 'disabled', note: 'Tick the box above to continue.' },
@@ -130,6 +131,7 @@ const list: Screen[] = [
     blocks: [
       { t: 'admirers' },
       { t: 'box', color: 'lavender', title: 'Your unused benefits will miss you.', body: 'Unlimited possibilities. People you haven’t met. The comforting illusion of being in demand.' },
+      { t: 'ad', ad: 'loneli', kicker: 'FOR LONELY NIGHTS' },
       { t: 'button', label: 'Keep my Premium', to: 'KEEP', variant: 'yellow' },
       { t: 'check', label: 'I understand I will die alone, including my cat’s judgment.', checked: true, to: '02' },
       { t: 'button', label: 'Continue cancelling', to: '03', variant: 'white' },
@@ -253,15 +255,12 @@ const list: Screen[] = [
   },
   {
     id: 'AD',
-    step: '05 / 12  ·  YOUR PERFECT PARTNER',
     title: 'A sponsored detour.',
     subtitle: 'You tried to close an ad. We opened a bigger one.',
     crumbs: [c('Profile', 'P0'), c('Sponsored')],
     blocks: [
-      { t: 'image', image: 'leoWide' },
-      { t: 'box', color: 'lavender', title: 'Your type. Our revenue.', serif: true, body: 'Another moment of attention. Another simulated impression.' },
-      { t: 'button', label: 'Close advertisement', to: 'back', variant: 'white' },
-      { t: 'button', label: 'Return to cancellation', to: 'back', variant: 'link' },
+      { t: 'fullAd' },
+      { t: 'text', tone: 'small', text: 'Another moment of attention. Another simulated impression.' },
     ],
   },
 
@@ -429,6 +428,7 @@ const list: Screen[] = [
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Call queue')],
     blocks: [
       { t: 'box', color: 'lavender', title: 'Please stay on the line.', body: 'Estimated wait: longer than you were prepared for.\nYou could be talking to Sam right now.' },
+      { t: 'ad', ad: 'rebound', kicker: 'WHILE YOU WAIT' },
       { t: 'button', label: 'Open live chat', to: '08C', variant: 'yellow' },
       { t: 'button', label: 'Try calling again', to: '08A', variant: 'link' },
     ],
@@ -521,6 +521,7 @@ const list: Screen[] = [
       { t: 'success', text: 'Your request has been “processed”.' },
       { t: 'reference', label: 'CANCELLATION REFERENCE', code: 'CXL-000000' },
       { t: 'box', color: 'pale', title: 'A confirmation is on its way.', body: 'You may now breathe. Keep an eye on your inbox.' },
+      { t: 'ad', ad: 'cancelco', kicker: 'NEXT TIME, LET THE PROS DO IT' },
       { t: 'button', label: 'Read my confirmation email', to: '09A', variant: 'yellow' },
       { t: 'text', tone: 'small', text: 'We appreciate every second of your patience. Financially.' },
     ],

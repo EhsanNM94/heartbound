@@ -8,6 +8,7 @@ import type { Block, BoxColor, ScreenId, Target } from '../data/types';
 import { Icon } from './Icon';
 import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
+import { FullAd, openAd, resetAds, SponsoredCard, useAdsOpened } from './Ads';
 import { SurveyForm, SurveySummary } from './SurveyForm';
 import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
@@ -336,6 +337,12 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
     case 'keyboard':
       return <ScriptedKeyboard go={go} />;
 
+    case 'ad':
+      return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} />;
+
+    case 'fullAd':
+      return <FullAd go={go} />;
+
     case 'surveyForm':
       return <SurveyForm go={go} />;
 
@@ -519,11 +526,12 @@ function Bingo({ items }: { items: { label: string; seenOn: ScreenId[] }[] }) {
 /** 11: what this particular run cost you. */
 function Journey() {
   const { revealTaps, taps, visits, visited, kept } = useSession();
+  const ads = useAdsOpened();
   const rows: [string, string][] = [
     ['Taps', String(revealTaps ?? taps)],
     ['Screens seen', `${visited.length} different, ${visits} in total`],
     ['Times we kept you', kept === 0 ? 'Never. Impressive.' : String(kept)],
-    ['Ads opened', visited.includes('AD') ? 'At least one' : 'None'],
+    ['Ads opened', ads === 0 ? 'None' : `${ads} (≈ $${(ads * 0.02).toFixed(2)} for us)`],
   ];
   return (
     <View style={styles.kv}>
@@ -616,7 +624,14 @@ function ProfileCardBody({ go }: { go: Go }) {
 
       <View style={styles.divider} />
       <Text style={[type.caption, { color: colors.muted }]}>ACCOUNT & PREFERENCES</Text>
-      <MenuRow label="Edit profile" icon="pencil" onPress={() => go('AD')} />
+      <MenuRow
+        label="Edit profile"
+        icon="pencil"
+        onPress={() => {
+          openAd();
+          go('AD');
+        }}
+      />
       <MenuRow label="Love settings" sub="Preferences, privacy and membership" icon="sliders" onPress={() => go('P1')} />
       <MenuRow label="Help Centre" icon="info" onPress={() => go('08')} />
     </View>
@@ -735,6 +750,7 @@ function MissionCard({ go }: { go: Go }) {
         icon="chevron"
         onPress={() => {
           restart();
+          resetAds();
           go({ resetAll: true, to: 'P0' });
         }}
       />
