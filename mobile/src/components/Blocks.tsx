@@ -10,6 +10,7 @@ import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
 import { FullAd, openAd, resetAds, SponsoredCard, useAdsOpened } from './Ads';
 import { Wrapped } from './Wrapped';
+import { PhoneCall } from './PhoneCall';
 import { SurveyForm, SurveySummary } from './SurveyForm';
 import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
@@ -343,6 +344,15 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'wrapped':
       return <Wrapped bingo={block.bingo} go={go} />;
+
+    case 'call':
+      return (
+        <PhoneCall number={block.number} outcome={block.outcome} outcomeDetail={block.outcomeDetail} ringFor={block.ringFor} onHold={block.onHold}>
+          {block.then.map((b, i) => (
+            <BlockView key={i} block={b} go={go} />
+          ))}
+        </PhoneCall>
+      );
 
     case 'finalCount':
       return <FinalCount />;

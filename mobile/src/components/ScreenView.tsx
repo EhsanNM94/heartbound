@@ -94,7 +94,7 @@ export function ScreenView({ screen }: { screen: Screen }) {
         ))}
       </View>
 
-      {screen.id !== 'AD' && !screen.blocks.some((b) => b.t === 'ad') && <SponsoredCard ad={adForScreen(screen.id)} go={go} />}
+      {screen.id !== 'AD' && !screen.blocks.some((b) => b.t === 'ad' || (b.t === 'call' && b.then.some((x) => x.t === 'ad'))) && <SponsoredCard ad={adForScreen(screen.id)} go={go} />}
 
       <Pressable onPress={() => go(screen.exitTo ?? '11')} hitSlop={8} accessibilityRole="link" style={styles.exit}>
         {({ pressed }) => <Text style={[type.small, styles.exitText, pressed && { opacity: 0.5 }]}>Exit experience</Text>}

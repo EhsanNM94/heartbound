@@ -65,6 +65,7 @@ export type Block =
   | { t: 'ad'; ad: AdId; kicker?: string }
   | { t: 'fullAd' }
   | { t: 'finalCount' }
+  | { t: 'call'; number: string; outcome: string; outcomeDetail: string; ringFor?: number; onHold?: boolean; then: Block[] }
   | { t: 'wrapped'; bingo: { label: string; seenOn: ScreenId[] }[] }
   | { t: 'surveySummary' }
   | { t: 'compare' }

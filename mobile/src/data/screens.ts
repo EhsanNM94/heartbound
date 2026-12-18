@@ -411,26 +411,44 @@ const list: Screen[] = [
   {
     id: '08A',
     step: '08 / 12  ·  TALK TO DENNIS',
-    title: 'Number not in service.',
+    title: 'Calling the cancellation team.',
     subtitle: 'Our cancellation line is excellent at retaining customers.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Phone line')],
     blocks: [
-      { t: 'box', color: 'coral', title: 'Call failed.', body: 'The number you have dialled is not currently in service.' },
-      { t: 'button', label: 'Try calling again', to: '08B', variant: 'yellow' },
-      { t: 'button', label: 'Try live chat instead', to: '08C', variant: 'link' },
+      {
+        t: 'call',
+        number: '+43 800 226 2235',
+        outcome: 'Call failed',
+        outcomeDetail: 'The number you have dialled is not currently in service.',
+        then: [
+          { t: 'box', color: 'coral', title: 'Number not in service.', body: 'It rang, though. We wanted you to feel hopeful.' },
+          { t: 'button', label: 'Try calling again', to: '08B', variant: 'yellow' },
+          { t: 'button', label: 'Try live chat instead', to: '08C', variant: 'link' },
+        ],
+      },
     ],
   },
   {
     id: '08B',
     step: '08 / 12  ·  TALK TO DENNIS',
-    title: 'All specialists are busy.',
+    title: 'Calling again.',
     subtitle: 'Oddly enough, the upgrade team is available immediately.',
     crumbs: [c('Cancel', '02'), c('Support', '08'), c('Call queue')],
     blocks: [
-      { t: 'box', color: 'lavender', title: 'Please stay on the line.', body: 'Estimated wait: longer than you were prepared for.\nYou could be talking to Sam right now.' },
-      { t: 'ad', ad: 'rebound', kicker: 'WHILE YOU WAIT' },
-      { t: 'button', label: 'Open live chat', to: '08C', variant: 'yellow' },
-      { t: 'button', label: 'Try calling again', to: '08A', variant: 'link' },
+      {
+        t: 'call',
+        number: '+43 800 226 2235',
+        outcome: 'Placed on hold',
+        outcomeDetail: 'All specialists are busy. You are caller number 47.',
+        ringFor: 7,
+        onHold: true,
+        then: [
+          { t: 'box', color: 'lavender', title: 'Please stay on the line.', body: 'Estimated wait: longer than you were prepared for.\nYou could be talking to Sam right now.' },
+          { t: 'ad', ad: 'rebound', kicker: 'WHILE YOU WAIT' },
+          { t: 'button', label: 'Open live chat', to: '08C', variant: 'yellow' },
+          { t: 'button', label: 'Try calling again', to: '08A', variant: 'link' },
+        ],
+      },
     ],
   },
   {

@@ -106,6 +106,7 @@ These go beyond the Figma prototype and live only in the app (`mobile/`):
 - **Progress bar** under the goal strip, from the step number (n / 12).
 - **You send your own messages.** In the chats (06 Sam, 08D Dennis) your line waits in a compose bar until you tap Send; only the other side types by itself.
 - **Ads.** Five fictional advertisers (Heartbound Spotlight/Leo, Ghostly VPN, Rebound Coffee Co., Loneli, CancelCo) rotate in the sponsored card under each screen, appear inline on 02A, 08B and 09, as a sponsored row in Messages, and behind the bell and "Edit profile". AD shows the tapped ad in full: "Why this ad?", a CTA that only earns Heartbound money, and a Close button locked for 5 seconds. The reveal counts ads opened.
+- **Phone calls.** 08A and 08B show an outgoing call that dials and rings for 6–7 seconds ("End call" skips ahead) before revealing the outcome: "Number not in service" (08A) or a hold queue (08B).
 - **Locked chats.** In Messages, every match except Sam opens "Replies are Premium" (`LOCKED`), which pushes towards KEEP.
 - **Heartbound Wrapped.** The reveal (11) is a set of 9 story slides: tap right for next, left for back, or let them advance every ~5 s. The last slide links to 12.
 - **Personal reveal.** 11 shows your own taps, screens seen, times kept and ads opened, and the bingo ticks only the patterns you actually ran into. KEEP counts how often you were kept. 12A compares one tap with the taps you needed.
