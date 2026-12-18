@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 // Heartbound design tokens, taken from the Figma variables (hb-*) and text styles.
 
 export const colors = {
@@ -25,13 +26,18 @@ export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 24: 24, 32: 32 } as const;
 
 export const radius = { 12: 12, 20: 20, 24: 24, 28: 28, pill: 999 } as const;
 
+// On the web, each family gets a fallback stack, so a viewer that blocks the
+// bundled fonts shows a clean sans (and an italic serif for the logo), never Times.
+const SANS = Platform.OS === 'web' ? ', "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' : '';
+const SERIF = Platform.OS === 'web' ? ', Fraunces, Georgia, "Times New Roman", serif' : '';
+
 export const fonts = {
-  regular: 'DMSans_400Regular',
-  medium: 'DMSans_500Medium',
-  bold: 'DMSans_700Bold',
-  extraBold: 'DMSans_800ExtraBold',
-  brand: 'Fraunces_900Black_Italic',
-} as const;
+  regular: 'DMSans_400Regular' + SANS,
+  medium: 'DMSans_500Medium' + SANS,
+  bold: 'DMSans_700Bold' + SANS,
+  extraBold: 'DMSans_800ExtraBold' + SANS,
+  brand: 'Fraunces_900Black_Italic' + SERIF,
+};
 
 // Text styles from the "Heartbound/Mobile/*" styles in the file.
 export const type = {
