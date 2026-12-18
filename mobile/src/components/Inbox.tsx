@@ -7,24 +7,24 @@ import type { ImageKey, Target } from '../data/types';
 type Go = (to: Target | undefined) => void;
 
 /*
- * Messages inbox (Figma "Mobile · Messages inbox", 196:6247). In the prototype
- * only Sam is wired (to 06), so only Sam's match and conversation are tappable;
- * the other rows are plain list items without press feedback.
+ * Messages inbox (Figma "Mobile · Messages inbox", 196:6247). Sam opens the
+ * chat (06), as in the prototype. Every other match and conversation opens the
+ * "Replies are Premium" paywall (LOCKED): a reminder of what cancelling costs.
  */
 
 const MATCHES: { name: string; image: ImageKey; to?: Target; ring?: boolean }[] = [
-  { name: 'Maya', image: 'maya', ring: true },
-  { name: 'Luca', image: 'luca' },
+  { name: 'Maya', image: 'maya', to: 'LOCKED', ring: true },
+  { name: 'Luca', image: 'luca', to: 'LOCKED' },
   { name: 'Sam', image: 'sam', to: '06' },
-  { name: 'Nina', image: 'nina' },
+  { name: 'Nina', image: 'nina', to: 'LOCKED' },
 ];
 
 const CONVERSATIONS: { name: string; image: ImageKey; text: string; time: string; unread?: number; to?: Target }[] = [
   { name: 'Sam', image: 'sam', text: 'I thought we had something.', time: 'Now', unread: 2, to: '06' },
-  { name: 'Maya', image: 'maya', text: 'Coffee this weekend?', time: '2h', unread: 1 },
-  { name: 'Luca', image: 'luca', text: 'That sounds like a plan.', time: '3h' },
-  { name: 'Nina', image: 'nina', text: 'I had a great time.', time: 'Yesterday' },
-  { name: 'Jules', image: 'jules', text: 'Send me that playlist!', time: 'Yesterday' },
+  { name: 'Maya', image: 'maya', to: 'LOCKED', text: 'Coffee this weekend?', time: '2h', unread: 1 },
+  { name: 'Luca', image: 'luca', to: 'LOCKED', text: 'That sounds like a plan.', time: '3h' },
+  { name: 'Nina', image: 'nina', to: 'LOCKED', text: 'I had a great time.', time: 'Yesterday' },
+  { name: 'Jules', image: 'jules', to: 'LOCKED', text: 'Send me that playlist!', time: 'Yesterday' },
 ];
 
 export function Inbox({ go }: { go: Go }) {
@@ -74,7 +74,7 @@ export function Inbox({ go }: { go: Go }) {
             </View>
           );
           return c.to ? (
-            <Pressable key={c.name} onPress={() => go(c.to)} accessibilityRole="button" style={({ pressed }) => pressed && { opacity: 0.6 }}>
+            <Pressable key={c.name} onPress={() => go(c.to)} accessibilityRole="button" accessibilityLabel={`Open chat with ${c.name}`} style={({ pressed }) => pressed && { opacity: 0.6 }}>
               {row}
             </Pressable>
           ) : (

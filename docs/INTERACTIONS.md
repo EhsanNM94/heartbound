@@ -95,3 +95,12 @@ Anything else that looks like a button but isn't, or a control without a clear p
 The visible Figma timer and revenue values are illustrative prototype values. A live simulation rate and counting rules remain a team decision. The coded experience must not present simulated amounts as actual financial earnings.
 
 The reveal explains the dark patterns, attention cost, fictional Sam and scripted feedback. The fair alternative allows a direct, explicit cancellation decision.
+
+## App experience pass (mobile app only)
+
+These go beyond the Figma prototype and live only in the app (`mobile/`):
+
+- **Exit survey (07) is a real form.** Answers stay while you move between screens. Submit decides the branch: a rejectable reason opens its rejection screen and is then greyed out as "Not accepted", "Other" needs the 5-word script (07A), a rating below 7 or "None of them" goes to 07B, and missing answers show inline errors. "CANCEL" must be typed exactly, in capitals. 07D reads back the answers you gave.
+- **Progress bar** under the goal strip, from the step number (n / 12).
+- **Locked chats.** In Messages, every match except Sam opens "Replies are Premium" (`LOCKED`), which pushes towards KEEP.
+- **Personal reveal.** 11 shows your own taps, screens seen, times kept and ads opened, and the bingo ticks only the patterns you actually ran into. KEEP counts how often you were kept. 12A compares one tap with the taps you needed.

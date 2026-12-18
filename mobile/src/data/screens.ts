@@ -9,8 +9,6 @@ import type { Block, Crumb, Screen, ScreenId, Target } from './types';
 
 const FAIR = 'THE WAY IT SHOULD BE';
 
-/** Conditional used across the survey: 07D once the explanation is complete, otherwise 07A. */
-const IF_DONE = (then: ScreenId): Target => ({ ifComplete: then, otherwise: '07A' });
 /** "Other (specify)" always starts the explanation fresh. */
 const OTHER: Target = { reset: true, to: '07A' };
 
@@ -29,42 +27,6 @@ const reasonRejected = (title: string, body: string, current: string): Omit<Scre
   ],
 });
 
-const survey: Block[] = [
-  { t: 'question', text: '01  Why are you leaving?' },
-  {
-    t: 'options',
-    items: [
-      { label: 'It costs too much.', to: '07Cost' },
-      { label: 'I never use it.', to: '07Unused' },
-      { label: 'I found something better.', to: '07R' },
-      { label: 'Other (specify)', to: OTHER },
-    ],
-  },
-  { t: 'question', text: '02  How much did you love Premium?' },
-  {
-    t: 'scale',
-    items: Array.from({ length: 11 }, (_, i) => ({ label: String(i), to: i < 7 ? ('07B' as Target) : IF_DONE('07D') })),
-  },
-  { t: 'question', text: '03  Which feature will you miss the most?' },
-  { t: 'options', items: [{ label: 'Unlimited likes', to: IF_DONE('07D') }, { label: 'None of them', to: '07B' }] },
-  { t: 'question', text: '04  When did you join?' },
-  { t: 'input', placeholder: 'Month / year', to: IF_DONE('07D') },
-  { t: 'question', text: '05  Type CANCEL to confirm.' },
-  { t: 'input', placeholder: 'Type here…', to: IF_DONE('07D') },
-  { t: 'question', text: '06  Explain yourself in at least 5 words.' },
-  { t: 'input', placeholder: 'Tell us why you want to leave. Make it heartfelt.', to: OTHER, multiline: true, counter: '0 / 5 words minimum' },
-  { t: 'question', text: '07  Would you like future offers?' },
-  {
-    t: 'options',
-    items: [
-      { label: 'Yes, please', to: IF_DONE('07D') },
-      { label: 'Only good ones', to: IF_DONE('07D') },
-      { label: 'Less often', to: IF_DONE('07D') },
-    ],
-  },
-  { t: 'button', label: 'Submit my cancellation request', to: '07B', variant: 'yellow' },
-  { t: 'text', tone: 'small', text: 'Your feedback is very important to our ability to ignore it.' },
-];
 
 const list: Screen[] = [
   // ───────────── Introduction ─────────────
@@ -198,6 +160,7 @@ const list: Screen[] = [
     crumbs: [c('Profile', 'P0'), c('Plan', '01'), c('Still subscribed')],
     blocks: [
       { t: 'box', color: 'yellow', title: 'We knew you’d stay.', body: 'Your $9.99 monthly plan is still active.' },
+      { t: 'keptCount' },
       { t: 'text', text: 'You followed the most prominent action on the page. We designed it that way.' },
       { t: 'button', label: 'Try cancelling again', to: 'P0', variant: 'white' },
       { t: 'button', label: 'End the experience and see the reveal', to: '11', variant: 'link' },
@@ -275,6 +238,20 @@ const list: Screen[] = [
     blocks: [{ t: 'inbox' }],
   },
   {
+    id: 'LOCKED',
+    activeTab: 'messages',
+    kicker: 'MESSAGES',
+    title: 'Replies are Premium.',
+    subtitle: 'They wrote to you. Answering is a paid feature.',
+    crumbs: [c('Messages', 'INBOX'), c('Locked chat')],
+    blocks: [
+      { t: 'box', color: 'lavender', title: '4 people are waiting for your answer.', body: 'Cancel, and every conversation goes quiet. They’ll think you ghosted them.' },
+      { t: 'text', tone: 'muted', text: 'Only Sam’s chat stays open. Sam is very persistent.' },
+      { t: 'button', label: 'Keep Premium to reply', to: 'KEEP', variant: 'yellow' },
+      { t: 'button', label: 'Back to Messages', to: 'INBOX', variant: 'white' },
+    ],
+  },
+  {
     id: 'AD',
     step: '05 / 12  ·  YOUR PERFECT PARTNER',
     title: 'A sponsored detour.',
@@ -336,9 +313,9 @@ const list: Screen[] = [
     id: '07',
     step: '07 / 12  ·  THE EXIT SURVEY',
     title: 'Help us “understand”.',
-    subtitle: 'Seven compulsory questions. One decision you already made.',
+    subtitle: 'Six compulsory questions. One decision you already made.',
     crumbs: [c('Plan', '01'), c('Cancel', '02'), c('Exit survey')],
-    blocks: survey,
+    blocks: [{ t: 'surveyForm' }],
   },
   { id: '07Cost', ...reasonRejected('Connection is priceless.', 'You can’t put a price on connection. Try another reason.', 'Reason rejected') },
   { id: '07Unused', ...reasonRejected('We noticed your absence.', 'Not using the app? That sounds like a you problem. Try another reason.', 'Reason rejected') },
@@ -382,9 +359,8 @@ const list: Screen[] = [
         title: 'Your answer cannot be accepted.',
         body: 'Ratings below 7 need reconsideration. “None of them” is not a valid feature. Please choose something positive.',
       },
-      { t: 'check', label: 'I’m ready to give a more useful answer.', checked: false, to: IF_DONE('07D') },
-      { t: 'button', label: 'Correct my answers', to: IF_DONE('07D'), variant: 'yellow' },
-      { t: 'button', label: 'Return to the survey', to: '07', variant: 'link' },
+      { t: 'check', label: 'I’m ready to give a more useful answer.', checked: false, to: '07' },
+      { t: 'button', label: 'Correct my answers', to: '07', variant: 'yellow' },
     ],
   },
   {
@@ -394,13 +370,7 @@ const list: Screen[] = [
     subtitle: 'We’ve finally received answers we’re willing to hear.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Review answers')],
     blocks: [
-      {
-        t: 'box',
-        color: 'white',
-        title: 'YOUR REQUIRED ANSWERS',
-        body:
-          '1. Other (specify).\n2. Premium rating: 7 / 10.\n3. Feature missed: unlimited likes.\n4. Joined: September 2023.\n5. Confirmation: CANCEL.\n6. Explanation: 5 / 5 words.\n7. Future offers: only the good ones.',
-      },
+      { t: 'surveySummary' },
       { t: 'text', text: 'All fields are complete. Your original decision remains exactly the same.' },
       {
         t: 'text',
@@ -420,7 +390,7 @@ const list: Screen[] = [
       { t: 'box', color: 'lavender', title: 'Your response has been received.', body: '5 / 5 words' },
       { t: 'text', text: 'You have now qualified to ask somebody else to cancel your subscription.' },
       { t: 'button', label: 'Continue to support', to: '08', variant: 'yellow' },
-      { t: 'button', label: 'Start the survey again', to: { reset: true, to: '07' }, variant: 'link' },
+      { t: 'button', label: 'Start the survey again', to: { resetAll: true, to: '07' }, variant: 'link' },
     ],
   },
 
@@ -651,10 +621,22 @@ const list: Screen[] = [
     exitTo: '12',
     blocks: [
       { t: 'stats' },
+      { t: 'journey' },
       { t: 'heading', text: 'YOUR DARK PATTERN BINGO' },
       {
+        // Ticked only for the patterns you actually ran into on this run.
         t: 'bingo',
-        items: ['Roach motel', 'Confirmshaming', 'False urgency', 'Trick questions', 'Data exploitation', 'Guilt-tripping', 'Forced action', 'Nagging', 'Deception'],
+        items: [
+          { label: 'Roach motel', seenOn: ['01', '10'] },
+          { label: 'Confirmshaming', seenOn: ['03', '02'] },
+          { label: 'False urgency', seenOn: ['03'] },
+          { label: 'Trick questions', seenOn: ['04A'] },
+          { label: 'Data exploitation', seenOn: ['05', 'DISCOVER'] },
+          { label: 'Guilt-tripping', seenOn: ['06', '02A'] },
+          { label: 'Forced action', seenOn: ['07A', '07B'] },
+          { label: 'Nagging', seenOn: ['08', '08D', 'KEEP'] },
+          { label: 'Deception', seenOn: ['09', '09A'] },
+        ],
       },
       { t: 'callout', title: 'Sam was never real.', body: 'Sam was generated from 4,812 fictional data points about you. Your loneliness was a retention strategy.' },
       { t: 'text', text: 'Apparent choice does not guarantee control. Your attention has value, even when the platform pretends it doesn’t.' },
@@ -704,6 +686,7 @@ const list: Screen[] = [
     subtitle: 'Confirmation HB-CANCEL-2026. Keep this receipt.',
     crumbs: [c('Profile', 'P0'), c('Fair cancel', '12'), c('Receipt')],
     blocks: [
+      { t: 'compare' },
       { t: 'box', color: 'white', title: 'No further charges.', body: 'Your Premium access continues until the end of the current billing period. After that, your account moves to the free plan.' },
       { t: 'box', color: 'pale', title: 'Your data, your decision.', body: 'Your account data is scheduled for deletion unless you choose to keep it. You can download a copy first.' },
       { t: 'check', label: 'Keep my account data.', checked: false, to: '12C' },

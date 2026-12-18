@@ -4,10 +4,11 @@ import { images } from '../images';
 import { formatClock, formatLong, formatMoney, useSession } from '../session';
 import { useSurvey, WORDS_REQUIRED } from '../survey';
 import { colors, fonts, radius, type } from '../theme';
-import type { Block, BoxColor, Target } from '../data/types';
+import type { Block, BoxColor, ScreenId, Target } from '../data/types';
 import { Icon } from './Icon';
 import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
+import { SurveyForm, SurveySummary } from './SurveyForm';
 import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
 
@@ -261,20 +262,16 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       return <Stats />;
 
     case 'bingo':
-      return (
-        <View style={styles.bingo}>
-          {block.items.map((item) => (
-            <View key={item} style={styles.bingoCell}>
-              <View style={{ flexShrink: 0 }}>
-                <Icon name="check" size={14} strokeWidth={2.8} />
-              </View>
-              <Text style={[type.caption, { fontFamily: fonts.bold, fontSize: 10.5, color: colors.black }]} numberOfLines={2}>
-                {item}
-              </Text>
-            </View>
-          ))}
-        </View>
-      );
+      return <Bingo items={block.items} />;
+
+    case 'journey':
+      return <Journey />;
+
+    case 'compare':
+      return <Compare />;
+
+    case 'keptCount':
+      return <KeptCount />;
 
     case 'callout':
       return (
@@ -338,6 +335,12 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'keyboard':
       return <ScriptedKeyboard go={go} />;
+
+    case 'surveyForm':
+      return <SurveyForm go={go} />;
+
+    case 'surveySummary':
+      return <SurveySummary />;
 
     case 'swipe':
       return <DiscoveryDeck go={go} />;
@@ -466,6 +469,84 @@ function Gate({ seconds, onDone }: { seconds: number; onDone: () => void }) {
   );
 }
 
+/** 11: bingo ticks only the patterns this run actually hit. */
+function Bingo({ items }: { items: { label: string; seenOn: ScreenId[] }[] }) {
+  const { visited } = useSession();
+  const hits = items.filter((i) => i.seenOn.some((s) => visited.includes(s))).length;
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={[type.small, { color: colors.muted }]}>
+        You ran into {hits} of {items.length}.{hits === items.length ? ' Full card. Congratulations, sort of.' : ''}
+      </Text>
+      <View style={styles.bingo}>
+        {items.map((item) => {
+          const hit = item.seenOn.some((s) => visited.includes(s));
+          return (
+            <View key={item.label} style={[styles.bingoCell, !hit && styles.bingoMiss]} accessibilityLabel={`${item.label}: ${hit ? 'seen' : 'not seen'}`}>
+              <View style={{ flexShrink: 0, opacity: hit ? 1 : 0 }}>
+                <Icon name="check" size={14} strokeWidth={2.8} />
+              </View>
+              <Text style={[type.caption, { fontFamily: fonts.bold, fontSize: 10.5, color: hit ? colors.black : colors.muted }]} numberOfLines={2}>
+                {item.label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** 11: what this particular run cost you. */
+function Journey() {
+  const { revealTaps, taps, visits, visited, kept } = useSession();
+  const rows: [string, string][] = [
+    ['Taps', String(revealTaps ?? taps)],
+    ['Screens seen', `${visited.length} different, ${visits} in total`],
+    ['Times we kept you', kept === 0 ? 'Never. Impressive.' : String(kept)],
+    ['Ads opened', visited.includes('AD') ? 'At least one' : 'None'],
+  ];
+  return (
+    <View style={styles.kv}>
+      {rows.map(([k, v]) => (
+        <View key={k} style={styles.kvRow}>
+          <Text style={[type.body, { color: colors.muted, flex: 1 }]}>{k}</Text>
+          <Text style={[type.labelSmall, { color: colors.black, flex: 1.3 }]}>{v}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** 12A: the fair cancellation against the run you just had. */
+function Compare() {
+  const { revealTaps, elapsed } = useSession();
+  return (
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={[styles.box, styles.stat, { flex: 1, backgroundColor: colors.lavender }]}>
+        <Text style={[type.caption, { color: colors.black }]}>THIS WAY</Text>
+        <Text style={[type.name, { color: colors.black }]}>1 tap</Text>
+      </View>
+      <View style={[styles.box, styles.stat, { flex: 1, backgroundColor: colors.yellow }]}>
+        <Text style={[type.caption, { color: colors.black }]}>HEARTBOUND’S WAY</Text>
+        <Text style={[type.name, { color: colors.black }]}>{revealTaps ?? '–'} taps</Text>
+        <Text style={[type.caption, { color: colors.black }]}>{formatLong(elapsed)}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** KEEP: count the times the prominent button won. */
+function KeptCount() {
+  const { kept } = useSession();
+  if (kept <= 1) return null;
+  return (
+    <Text style={[type.labelSmall, { color: colors.black }]}>
+      That’s {kept} times now. We’re keeping count, even if you aren’t.
+    </Text>
+  );
+}
+
 function Stats() {
   const { elapsed, revenue } = useSession();
   return (
@@ -585,13 +666,20 @@ function ScriptedKeyboard({ go }: { go: Go }) {
       </View>
 
       {survey.complete ? (
-        <Button label="Submit feedback" variant="yellow" onPress={() => go('07D')} />
+        <Button label="Save and return to the survey" variant="yellow" onPress={() => go('07')} />
       ) : (
         <Pressable onPress={survey.submitTooEarly} accessibilityRole="button" accessibilityState={{ disabled: true }}>
-          <Button label="Submit feedback" variant="disabled" note={`Unlocks at ${WORDS_REQUIRED} words.`} />
+          <Button label="Save and return to the survey" variant="disabled" note={`Unlocks at ${WORDS_REQUIRED} words.`} />
         </Pressable>
       )}
-      <Button label="Choose a different reason" variant="link" onPress={() => go('07')} />
+      <Button
+        label="Choose a different reason"
+        variant="link"
+        onPress={() => {
+          survey.setAnswer('reason', undefined);
+          go('07');
+        }}
+      />
     </View>
   );
 }
@@ -628,7 +716,7 @@ function MissionCard({ go }: { go: Go }) {
         icon="chevron"
         onPress={() => {
           restart();
-          go({ reset: true, to: 'P0' });
+          go({ resetAll: true, to: 'P0' });
         }}
       />
       <Text style={[type.caption, { color: colors.muted }]}>Fictional subscription. No real charges or personal data.</Text>
@@ -721,6 +809,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   stat: { minHeight: 84, justifyContent: 'center' },
+  bingoMiss: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.field, borderStyle: 'dashed' },
   admirers: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   admirer: { width: 72, height: 84, borderRadius: 40 },
   textArea: {

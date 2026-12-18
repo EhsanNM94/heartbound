@@ -23,7 +23,30 @@ export function completedWords(revealed: number) {
   return words;
 }
 
+export type Reason = 'cost' | 'unused' | 'better' | 'other';
+export type Feature = 'likes' | 'boosts' | 'none';
+export type Offers = 'yes' | 'good' | 'less';
+
+/** The 07 exit-survey form. Kept here because each screen remounts on navigation. */
+export type Answers = {
+  reason?: Reason;
+  rating?: number;
+  feature?: Feature;
+  joined: string;
+  confirm: string;
+  offers?: Offers;
+};
+
+const EMPTY: Answers = { joined: '', confirm: '' };
+
 type Survey = {
+  answers: Answers;
+  setAnswer: <K extends keyof Answers>(key: K, value: Answers[K]) => void;
+  /** Submit was pressed at least once: unanswered questions now show an error. */
+  attempted: boolean;
+  setAttempted: (v: boolean) => void;
+  /** Clears the whole form and the explanation. */
+  resetAll: () => void;
   revealed: number;
   text: string;
   words: number;
@@ -41,6 +64,9 @@ const SurveyContext = createContext<Survey | null>(null);
 export function SurveyProvider({ children }: { children: React.ReactNode }) {
   const [revealed, setRevealed] = useState(0);
   const [validation, setValidation] = useState('');
+  const [answers, setAnswers] = useState<Answers>(EMPTY);
+  const [attempted, setAttempted] = useState(false);
+  const setAnswer = useCallback(<K extends keyof Answers>(key: K, value: Answers[K]) => setAnswers((a) => ({ ...a, [key]: value })), []);
 
   const type = useCallback(() => {
     setRevealed((n) => Math.min(SCRIPT.length, n + 1));
@@ -53,9 +79,21 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
     setValidation('');
   }, []);
 
+  const resetAll = useCallback(() => {
+    setRevealed(0);
+    setValidation('');
+    setAnswers(EMPTY);
+    setAttempted(false);
+  }, []);
+
   const value = useMemo<Survey>(() => {
     const words = completedWords(revealed);
     return {
+      answers,
+      setAnswer,
+      attempted,
+      setAttempted,
+      resetAll,
       revealed,
       text: SCRIPT.slice(0, revealed),
       words,
@@ -66,7 +104,7 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
       submitTooEarly,
       reset,
     };
-  }, [revealed, validation, type, erase, submitTooEarly, reset]);
+  }, [answers, setAnswer, attempted, resetAll, revealed, validation, type, erase, submitTooEarly, reset]);
 
   return <SurveyContext.Provider value={value}>{children}</SurveyContext.Provider>;
 }
