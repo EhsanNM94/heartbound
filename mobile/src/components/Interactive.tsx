@@ -154,7 +154,7 @@ export function LiveChat({ script, go }: { script: keyof typeof CHATS; go: Go })
   );
 }
 
-function TypingDots() {
+export function TypingDots() {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.timing(v, { toValue: 3, duration: 1100, easing: Easing.linear, useNativeDriver: false }));

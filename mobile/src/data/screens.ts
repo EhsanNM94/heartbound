@@ -51,8 +51,8 @@ const survey: Block[] = [
   { t: 'input', placeholder: 'Month / year', to: IF_DONE('07D') },
   { t: 'question', text: '05  Type CANCEL to confirm.' },
   { t: 'input', placeholder: 'Type here…', to: IF_DONE('07D') },
-  { t: 'question', text: '06  Explain yourself in at least 40 words.' },
-  { t: 'input', placeholder: 'Tell us why you want to leave. Make it heartfelt.', to: OTHER, multiline: true, counter: '0 / 40 words minimum' },
+  { t: 'question', text: '06  Explain yourself in at least 5 words.' },
+  { t: 'input', placeholder: 'Tell us why you want to leave. Make it heartfelt.', to: OTHER, multiline: true, counter: '0 / 5 words minimum' },
   { t: 'question', text: '07  Would you like future offers?' },
   {
     t: 'options',
@@ -298,10 +298,15 @@ const list: Screen[] = [
     crumbs: [c('Cancel', '02'), c('Sam', '05'), c('Chat')],
     blocks: [
       { t: 'chatHeader', name: 'Sam, 29', status: 'Online · thinking about you', image: 'sam', back: 'INBOX' },
-      { t: 'chat', from: 'them', name: '', text: 'I thought we had something.', image: 'sam' },
-      { t: 'chat', from: 'you', name: '', text: 'I’m trying to cancel my subscription.' },
-      { t: 'chat', from: 'them', name: '', text: 'I already booked a table for two.', image: 'sam' },
-      { t: 'typing', text: 'Sam is typing…' },
+      {
+        t: 'thread',
+        messages: [
+          { from: 'them', text: 'I thought we had something.', image: 'sam' },
+          { from: 'you', text: 'I’m trying to cancel my subscription.' },
+          { from: 'them', text: 'I already booked a table for two.', image: 'sam' },
+        ],
+        typingLabel: 'Sam is typing…',
+      },
       { t: 'heading', text: 'Choose your goodbye:' },
       // The prototype now sends both goodbyes straight to the exit survey (07); 06A is no longer linked.
       { t: 'button', label: 'It’s not you, it’s the subscription.', to: '07', variant: 'white' },
@@ -394,12 +399,12 @@ const list: Screen[] = [
         color: 'white',
         title: 'YOUR REQUIRED ANSWERS',
         body:
-          '1. Other (specify).\n2. Premium rating: 7 / 10.\n3. Feature missed: unlimited likes.\n4. Joined: September 2023.\n5. Confirmation: CANCEL.\n6. Explanation: 40 / 40 words.\n7. Future offers: only the good ones.',
+          '1. Other (specify).\n2. Premium rating: 7 / 10.\n3. Feature missed: unlimited likes.\n4. Joined: September 2023.\n5. Confirmation: CANCEL.\n6. Explanation: 5 / 5 words.\n7. Future offers: only the good ones.',
       },
       { t: 'text', text: 'All fields are complete. Your original decision remains exactly the same.' },
       {
         t: 'text',
-        text: 'Your reason · 40 / 40 words\n“I’m not completely sure what I want right now. Maybe leaving Heartbound will make things easier, or maybe I’m just avoiding another chance to connect. Still, I’m choosing to leave, even though Heartbound clearly knows what is best for me.”',
+        text: 'Your reason · 5 / 5 words\n“Please keep charging me. Forever.”',
       },
       { t: 'button', label: 'Submit my cancellation request', to: { ifComplete: '07C', otherwise: '07A' }, variant: 'yellow' },
       { t: 'button', label: 'Edit my explanation', to: '07A', variant: 'link' },
@@ -412,7 +417,7 @@ const list: Screen[] = [
     subtitle: 'Thank you for sharing your honest feedback.',
     crumbs: [c('Cancel', '02'), c('Survey', '07'), c('Feedback sent')],
     blocks: [
-      { t: 'box', color: 'lavender', title: 'Your response has been received.', body: '40 / 40 words' },
+      { t: 'box', color: 'lavender', title: 'Your response has been received.', body: '5 / 5 words' },
       { t: 'text', text: 'You have now qualified to ask somebody else to cancel your subscription.' },
       { t: 'button', label: 'Continue to support', to: '08', variant: 'yellow' },
       { t: 'button', label: 'Start the survey again', to: { reset: true, to: '07' }, variant: 'link' },
@@ -476,9 +481,14 @@ const list: Screen[] = [
     subtitle: 'Dennis is typing. Your cancellation is not processing.',
     crumbs: [c('Support', '08'), c('Dennis', '08C'), c('75% offer')],
     blocks: [
-      { t: 'chat', from: 'them', name: 'DENNIS', text: 'What if I could offer you 75% off?' },
-      { t: 'chat', from: 'you', name: 'YOU', text: 'Please just cancel it.' },
-      { t: 'chat', from: 'them', name: 'DENNIS', text: 'That sounds like a pricing concern. Let me do better.' },
+      {
+        t: 'thread',
+        messages: [
+          { from: 'them', name: 'DENNIS', text: 'What if I could offer you 75% off?' },
+          { from: 'you', name: 'YOU', text: 'Please just cancel it.' },
+          { from: 'them', name: 'DENNIS', text: 'That sounds like a pricing concern. Let me do better.' },
+        ],
+      },
       { t: 'button', label: 'No. Cancel my subscription.', to: '08E', variant: 'white' },
       { t: 'button', label: 'Take 75% off and stay', to: 'KEEP', variant: 'link' },
     ],

@@ -3,16 +3,16 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 /**
  * The scripted "Other (specify)" explanation on 07A.
  *
- * In the prototype the player "types" on an on-screen keyboard, but every
- * letter or Space only reveals the next character of this fixed 40-word text.
- * Delete removes one character. Submitting is blocked until all 40 words are
- * revealed. Going back to edit keeps the progress; choosing "Other" again
+ * The player "types" on an on-screen keyboard, but every letter or Space only
+ * reveals the next character of this fixed 5-word text, which says the opposite
+ * of a reason to leave (Anastasia, 2026-12-18; the Figma prototype used a
+ * 40-word script). Delete removes one character. Submitting is blocked until
+ * all 5 words are revealed. Going back to edit keeps the progress; choosing "Other" again
  * starts fresh. (Figma variables `feedback/*`.)
  */
-export const SCRIPT =
-  'I’m not completely sure what I want right now. Maybe leaving Heartbound will make things easier, or maybe I’m just avoiding another chance to connect. Still, I’m choosing to leave, even though Heartbound clearly knows what is best for me.';
+export const SCRIPT = 'Please keep charging me. Forever.';
 
-export const WORDS_REQUIRED = 40;
+export const WORDS_REQUIRED = 5;
 
 /** Words whose last character has been revealed. */
 export function completedWords(revealed: number) {

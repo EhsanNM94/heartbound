@@ -16,7 +16,7 @@ export type ScreenId =
  * - a screen id: navigate there
  * - 'back': "Previous screen (native Back)"
  * - { ifComplete, otherwise }: the prototype's conditional on `feedback/complete`
- *   (go one way once the 40-word explanation is written, the other way before)
+ *   (go one way once the 5-word explanation is written, the other way before)
  * - { reset, to }: clear the explanation (the prototype's "set variable" reset), then navigate
  */
 export type Target =
@@ -46,6 +46,7 @@ export type Block =
   | { t: 'banner'; text: string; countdownFrom?: number }
   | { t: 'chat'; from: 'them' | 'you'; name: string; text: string; image?: ImageKey }
   | { t: 'typing'; text: string }
+  | { t: 'thread'; messages: { from: 'them' | 'you'; text: string; name?: string; image?: ImageKey }[]; typingLabel?: string }
   | { t: 'chatHeader'; name: string; status: string; image: ImageKey; back: Target }
   | { t: 'inbox' }
   | { t: 'avatar'; name: string; status?: string; image: ImageKey }

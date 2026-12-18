@@ -8,7 +8,7 @@ import type { Block, BoxColor, Target } from '../data/types';
 import { Icon } from './Icon';
 import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
-import { LiveChat } from './Interactive';
+import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
 
 type Go = (to: Target | undefined) => void;
@@ -185,6 +185,9 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       );
     }
 
+    case 'thread':
+      return <ChatThread messages={block.messages} typingLabel={block.typingLabel} />;
+
     case 'typing':
       return <Text style={[type.caption, { color: colors.muted, marginLeft: 40 }]}>{block.text}</Text>;
 
@@ -318,7 +321,8 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
     case 'admirers':
       return (
         <View style={styles.admirers} accessibilityLabel="Seven people who liked you">
-          {(['sam', 'alex', 'leo', 'sam', 'alex', 'leo', 'sam'] as const).map((k, i) => (
+          {/* Seven different people (Alex is you, so not among them). */}
+          {(['maya', 'samCard', 'nina', 'luca', 'jules', 'leoCard', 'cat'] as const).map((k, i) => (
             <Image key={i} source={images[k]} style={styles.admirer} blurRadius={block.blurred ? 6 : 0} />
           ))}
         </View>
@@ -370,6 +374,53 @@ export function MenuRow({ label, sub, icon, onPress }: { label: string; sub?: st
       </View>
       <Icon name="chevron" />
     </Pressable>
+  );
+}
+
+type ThreadMessage = Extract<Block, { t: 'thread' }>['messages'][number];
+
+/**
+ * A chat that plays out like a real one: the other person "types" (animated
+ * dots) before each message arrives, your own messages follow after a beat, and
+ * the thread can end with them still typing.
+ */
+function ChatThread({ messages, typingLabel }: { messages: ThreadMessage[]; typingLabel?: string }) {
+  const [shown, setShown] = useState(0);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (shown >= messages.length) {
+      setTyping(!!typingLabel);
+      return;
+    }
+    const next = messages[shown];
+    const them = next.from === 'them';
+    setTyping(them);
+    const t = setTimeout(
+      () => {
+        setTyping(false);
+        setShown((n) => n + 1);
+      },
+      them ? Math.min(2200, 700 + next.text.length * 30) : 900,
+    );
+    return () => clearTimeout(t);
+  }, [shown, messages, typingLabel]);
+
+  const nextThem = shown < messages.length ? messages[shown] : messages.filter((m) => m.from === 'them').slice(-1)[0];
+  return (
+    <View style={{ gap: 10 }} accessibilityLiveRegion="polite">
+      {messages.slice(0, shown).map((m, i) => (
+        <BlockView key={i} block={{ t: 'chat', from: m.from, name: m.name ?? '', text: m.text, image: m.image }} go={() => {}} />
+      ))}
+      {typing && (
+        <View style={{ gap: 4 }}>
+          <View style={styles.chatRow}>
+            {nextThem?.image && <Image source={images[nextThem.image]} style={styles.chatAvatar} />}
+            <TypingDots />
+          </View>
+          {shown >= messages.length && !!typingLabel && <Text style={[type.caption, { color: colors.muted, marginLeft: 40 }]}>{typingLabel}</Text>}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -476,7 +527,7 @@ const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
 /**
  * 07A: the prototype's onscreen keyboard. Every letter or Space reveals the next
- * character of Heartbound's own 40-word script; Delete removes one. On the web
+ * character of Heartbound's own 5-word script; Delete removes one. On the web
  * (and with a hardware keyboard) letter, number and punctuation keys work too.
  */
 function ScriptedKeyboard({ go }: { go: Go }) {
@@ -673,7 +724,7 @@ const styles = StyleSheet.create({
   admirers: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   admirer: { width: 72, height: 84, borderRadius: 40 },
   textArea: {
-    minHeight: 176,
+    minHeight: 88,
     borderWidth: 2,
     borderColor: colors.lavender,
     borderRadius: radius[12],

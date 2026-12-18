@@ -37,11 +37,11 @@ Positive survey choices cannot bypass the explanation gate. Editing an existing 
 
 ## Scripted explanation
 
-Requirement: reveal the complete 40-word response. The fixed response is:
+Requirement: reveal the complete 5-word response. The fixed response is ironic: the user is asked why they want to leave, and their "own" words ask Heartbound to keep charging them:
 
-> I’m not completely sure what I want right now. Maybe leaving Heartbound will make things easier, or maybe I’m just avoiding another chance to connect. Still, I’m choosing to leave, even though Heartbound clearly knows what is best for me.
+> Please keep charging me. Forever.
 
-This script contains 40 whitespace-separated words and 238 characters.
+This script contains 5 whitespace-separated words and 33 characters. (Changed in the mobile app on 2026-12-18 at Anastasia's request; the Figma prototype still uses a 40-word, 238-character script.)
 
 Each character-input action reveals the next character of this script, regardless of which character the user attempted to type. Delete/Backspace removes the previous revealed character. Further input restores the same predetermined text.
 
@@ -53,7 +53,7 @@ Paste, IME and accessibility-input behavior must be explicitly resolved by the t
 
 ## Submission and continuation
 
-The completed-answer state includes Other and the 40-word explanation. Submitting leads to:
+The completed-answer state includes Other and the 5-word explanation. Submitting leads to:
 
 “Thank you for sharing your honest feedback.”
 
@@ -85,7 +85,7 @@ These are intentional critical-design behaviors in the mobile app, not bugs:
 - "Continue cancelling" (02), "Cancel subscription" (10A) and the waiting state (10B) are disabled on purpose; each shows a reason line saying what unlocks it.
 - 04A's Yes/No buttons look identical on purpose (trick question).
 - 10A's "Keep my subscription active" box is preselected on purpose.
-- Any survey answer Heartbound dislikes is rejected and routed back; "Other (specify)" is the yellow option on the rejection screens because it leads into the 40-word script.
+- Any survey answer Heartbound dislikes is rejected and routed back; "Other (specify)" is the yellow option on the rejection screens because it leads into the scripted explanation.
 - The 09 success screen is a false success; 09A contradicts it.
 
 Anything else that looks like a button but isn't, or a control without a clear purpose, is a defect.
