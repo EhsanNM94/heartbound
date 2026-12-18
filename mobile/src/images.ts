@@ -8,4 +8,8 @@ export const images: Record<ImageKey, ImageSourcePropType> = {
   leo: require('../assets/images/leo.png'),
   leoWide: require('../assets/images/leo-wide.png'),
   cat: require('../assets/images/cat.png'),
+  maya: require('../assets/images/maya.jpg'),
+  luca: require('../assets/images/luca.jpg'),
+  nina: require('../assets/images/nina.png'),
+  jules: require('../assets/images/jules.png'),
 };

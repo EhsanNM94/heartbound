@@ -9,7 +9,7 @@ export type ScreenId =
   | '07' | '07A' | '07B' | '07C' | '07D' | '07R' | '07Cost' | '07Unused'
   | '08' | '08A' | '08B' | '08C' | '08D' | '08E' | '08F' | '08G' | '08H'
   | '09' | '09A' | '10' | '10A' | '10B' | '10C' | '11' | '12' | '12A' | '12B' | '12C'
-  | 'AD' | 'KEEP' | 'DATA';
+  | 'AD' | 'KEEP' | 'DATA' | 'INBOX';
 
 /**
  * A navigation target, mirroring the prototype's interactions:
@@ -25,7 +25,7 @@ export type Target =
   | { ifComplete: ScreenId; otherwise: ScreenId }
   | { reset: true; to: ScreenId };
 
-export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat';
+export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules';
 
 export type BoxColor = 'yellow' | 'lavender' | 'pale' | 'coral' | 'white' | 'black';
 
@@ -44,7 +44,10 @@ export type Block =
   | { t: 'input'; placeholder?: string; value?: string; to?: Target; multiline?: boolean; counter?: string }
   | { t: 'price'; amount: string; detail: string }
   | { t: 'banner'; text: string; countdownFrom?: number }
-  | { t: 'chat'; from: 'them' | 'you'; name: string; text: string }
+  | { t: 'chat'; from: 'them' | 'you'; name: string; text: string; image?: ImageKey }
+  | { t: 'typing'; text: string }
+  | { t: 'chatHeader'; name: string; status: string; image: ImageKey; back: Target }
+  | { t: 'inbox' }
   | { t: 'avatar'; name: string; status?: string; image: ImageKey }
   | { t: 'samProfile' }
   | { t: 'admirers'; blurred?: boolean }
@@ -85,6 +88,13 @@ export type Screen = {
   activeTab?: 'discover' | 'matches' | 'messages' | 'profile';
   /** Stop the time / revenue counter when this screen opens. */
   stopsCounter?: boolean;
+  /**
+   * 'bare': a top-level tab screen (Discover, Messages) with a large heading on the
+   * canvas, no paper card, breadcrumb, sponsored card or exit link.
+   */
+  layout?: 'bare';
+  /** Show the goal strip on a bare screen. */
+  goal?: boolean;
   /** Where the footer's "Exit experience" link goes. */
   exitTo?: ScreenId;
 };

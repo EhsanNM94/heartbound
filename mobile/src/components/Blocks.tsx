@@ -6,7 +6,9 @@ import { useSurvey, WORDS_REQUIRED } from '../survey';
 import { colors, fonts, radius, type } from '../theme';
 import type { Block, BoxColor, Target } from '../data/types';
 import { Icon } from './Icon';
-import { LiveChat, SwipeDeck } from './Interactive';
+import { DiscoveryDeck } from './Discovery';
+import { Inbox } from './Inbox';
+import { LiveChat } from './Interactive';
 import { Button, Pill, Raised } from './ui';
 
 type Go = (to: Target | undefined) => void;
@@ -168,13 +170,40 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'chat': {
       const them = block.from === 'them';
-      return (
-        <View style={[styles.bubble, them ? styles.bubbleThem : styles.bubbleYou]}>
+      const bubble = (
+        <View style={[styles.bubble, them ? styles.bubbleThem : styles.bubbleYou, block.image && { maxWidth: '100%', flexShrink: 1 }]}>
           {!!block.name && <Text style={[type.caption, { color: colors.muted, textAlign: them ? 'left' : 'right' }]}>{block.name}</Text>}
           <Text style={[type.body, { color: colors.black }]}>{block.text}</Text>
         </View>
       );
+      if (!block.image) return bubble;
+      return (
+        <View style={styles.chatRow}>
+          <Image source={images[block.image]} style={styles.chatAvatar} />
+          {bubble}
+        </View>
+      );
     }
+
+    case 'typing':
+      return <Text style={[type.caption, { color: colors.muted, marginLeft: 40 }]}>{block.text}</Text>;
+
+    case 'chatHeader':
+      return (
+        <View style={styles.chatHeader}>
+          <Pressable onPress={() => go(block.back)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Back to Messages" style={({ pressed }) => pressed && { opacity: 0.5 }}>
+            <Icon name="back" size={24} strokeWidth={2.4} />
+          </Pressable>
+          <Image source={images[block.image]} style={styles.avatar} />
+          <View style={{ flex: 1 }}>
+            <Text style={[type.name, { color: colors.black }]}>{block.name}</Text>
+            <Text style={[type.caption, { color: colors.muted }]}>{block.status}</Text>
+          </View>
+        </View>
+      );
+
+    case 'inbox':
+      return <Inbox go={go} />;
 
     case 'avatar':
       return (
@@ -307,7 +336,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
       return <ScriptedKeyboard go={go} />;
 
     case 'swipe':
-      return <SwipeDeck go={go} />;
+      return <DiscoveryDeck go={go} />;
 
     case 'liveChat':
       return <LiveChat script={block.script} go={go} />;
@@ -413,10 +442,10 @@ function ProfileCardBody({ go }: { go: Go }) {
           <Pill label="PREMIUM" style={{ backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.lavender }} />
           <Text style={[type.name, { color: colors.black }]}>Alex Morgan, 28</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Icon name="pin" size={14} strokeWidth={2} />
+            <Icon name="pin" size={14} strokeWidth={2} color={colors.locationPin} />
             <Text style={[type.caption, { color: colors.black }]}>Vienna, Austria</Text>
           </View>
-          <Text style={[type.body, { color: colors.muted }]}>Good conversation. A little chemistry.</Text>
+          <Text style={[type.body, { fontFamily: fonts.medium, color: colors.subtitle }]}>Good conversation. A little chemistry.</Text>
           <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
             <Pill label="Art" />
             <Pill label="City walks" />
@@ -612,6 +641,9 @@ const styles = StyleSheet.create({
   bubbleYou: { backgroundColor: colors.lavender, alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   avatarRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 40, height: 40, borderRadius: 20 },
+  chatRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, maxWidth: '88%' },
+  chatAvatar: { width: 32, height: 32, borderRadius: 16 },
+  chatHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.field },
   samPhoto: { width: '100%', aspectRatio: 1, borderRadius: radius[20] },
   menuRow: {
     height: 48,

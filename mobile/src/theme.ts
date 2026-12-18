@@ -16,6 +16,9 @@ export const colors = {
   /** Light rule for form controls (inputs, choices, menu rows). Ink outlines are for buttons only. */
   field: '#d4d4d8',
   navInactive: '#d4d4d8',
+  /** Profile edits: darker subtitle/bio and the red location accent. */
+  subtitle: '#3f3f46',
+  locationPin: '#e11d48',
 } as const;
 
 export const space = { 4: 4, 8: 8, 12: 12, 16: 16, 24: 24, 32: 32 } as const;

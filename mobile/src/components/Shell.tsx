@@ -5,6 +5,7 @@ import { formatClock, formatMoney, useSession } from '../session';
 import { colors, fonts, radius, type } from '../theme';
 import type { Crumb, Screen, Target } from '../data/types';
 import { Icon, IconName } from './Icon';
+import { Raised } from './ui';
 
 /**
  * The mobile app shell from the "Mobile · … · 430 × 932" frames:
@@ -36,20 +37,31 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
         <Text style={[type.brand, { color: colors.yellow }]} accessibilityRole="header">
           Heartbound
         </Text>
-        <Pressable
-          onPress={() => go('AD')}
-          style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
-          accessibilityLabel="Notifications"
-          hitSlop={6}
-        >
-          <Icon name="bell" color={colors.white} />
-          <View style={styles.bellDot} />
-        </Pressable>
+        {screen.id === 'DISCOVER' ? (
+          // Discovery's header action opens the preferences (Love settings), as in D0-DE.
+          <Pressable onPress={() => go('P1')} accessibilityRole="button" accessibilityLabel="Discovery preferences" hitSlop={6}>
+            {({ pressed }) => (
+              <Raised radius={radius[12]} offset={3} pressed={pressed} style={styles.prefs}>
+                <Icon name="sliders" size={22} strokeWidth={2.2} />
+              </Raised>
+            )}
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => go('AD')}
+            style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
+            accessibilityLabel="Notifications"
+            hitSlop={6}
+          >
+            <Icon name="bell" color={colors.white} />
+            <View style={styles.bellDot} />
+          </Pressable>
+        )}
       </View>
 
       <TimeAndRevenue />
 
-      <Breadcrumb crumbs={screen.crumbs} go={go} />
+      {screen.crumbs.length > 0 && <Breadcrumb crumbs={screen.crumbs} go={go} />}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {children}
@@ -114,7 +126,7 @@ function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void 
 const tabs: { key: NonNullable<Screen['activeTab']>; label: string; icon: IconName; to: Target }[] = [
   { key: 'discover', label: 'Discover', icon: 'heart', to: 'DISCOVER' },
   { key: 'matches', label: 'Matches', icon: 'sparkle', to: '05' },
-  { key: 'messages', label: 'Messages', icon: 'message', to: '06' },
+  { key: 'messages', label: 'Messages', icon: 'message', to: 'INBOX' },
   { key: 'profile', label: 'Profile', icon: 'user', to: 'P0' },
 ];
 
@@ -153,6 +165,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.canvas },
   header: { height: 44, marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  prefs: { width: 40, height: 40, borderRadius: radius[12], backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral },
   counter: {
     marginTop: 8,

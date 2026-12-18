@@ -44,6 +44,8 @@ const paths = {
   trash: ['M3 6H21M8 6V4H16V6M6 6L7 21H17L18 6'],
   megaphone: ['M3 11V13L13 18V6L3 11ZM13 8C16 8 19 7 21 5V19C19 17 16 16 13 16M6 14L7 20H10L9 15'],
   download: ['M12 3V15M12 15L7 10M12 15L17 10M4 19H20'],
+  reset: ['M3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3C9.24 3 6.77 4.24 5.12 6.2L3 8.5M3 3.5V8.5H8'],
+  back: ['M15 5L8 12L15 19'],
 } as const;
 
 export type IconName = keyof typeof paths;

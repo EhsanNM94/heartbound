@@ -28,6 +28,27 @@ export function ScreenView({ screen }: { screen: Screen }) {
     );
   }
 
+  if (screen.layout === 'bare') {
+    return (
+      <Shell screen={screen} go={go}>
+        {screen.goal && (
+          <Text style={[type.caption, { fontFamily: fonts.bold, color: colors.lavender }]} numberOfLines={1}>
+            YOUR GOAL · CANCEL YOUR SUBSCRIPTION
+          </Text>
+        )}
+        <View style={{ gap: 2 }}>
+          <Text style={[type.title, { fontSize: 34, lineHeight: 40, color: colors.white }]} accessibilityRole="header">
+            {screen.title}
+          </Text>
+          {!!screen.subtitle && <Text style={[type.body, { color: colors.white }]}>{screen.subtitle}</Text>}
+        </View>
+        {screen.blocks.map((block, i) => (
+          <BlockView key={i} block={block} go={go} />
+        ))}
+      </Shell>
+    );
+  }
+
   const [stepNumber, chapter] = (screen.step ?? '').split('·').map((part) => part.trim());
   const chapterNo = parseInt(stepNumber ?? '', 10);
   // Steps 01-10 (and the profile) are the cancellation itself; 11-12 are the debrief.
@@ -51,7 +72,10 @@ export function ScreenView({ screen }: { screen: Screen }) {
           <Text style={[type.title, { color: colors.black }]} accessibilityRole="header">
             {screen.title}
           </Text>
-          {!!screen.subtitle && <Text style={[type.body, { color: colors.muted }]}>{screen.subtitle}</Text>}
+          {!!screen.subtitle && (
+            // Profile edits (Figma "Mobile profile Edited"): the profile subtitle is DM Sans Medium in the darker subtitle colour.
+            <Text style={[type.body, screen.id === 'P0' ? { fontFamily: fonts.medium, color: colors.subtitle } : { color: colors.muted }]}>{screen.subtitle}</Text>
+          )}
         </View>
         {screen.blocks.map((block, i) => (
           <BlockView key={i} block={block} go={go} />

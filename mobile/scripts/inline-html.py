@@ -3,7 +3,7 @@ root, out = sys.argv[1], sys.argv[2]
 js_path = glob.glob(os.path.join(root, '_expo/static/js/web/*.js'))[0]
 js = open(js_path, encoding='utf-8').read()
 keep = ['DMSans_400Regular.', 'DMSans_500Medium.', 'DMSans_700Bold.', 'DMSans_800ExtraBold.', 'Fraunces_900Black_Italic.', '/assets/images/']
-mime = {'.ttf': 'font/ttf', '.png': 'image/png'}
+mime = {'.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg'}
 n = 0
 for path in sorted(set(re.findall(r'"(/assets/[^"]+)"', js))):
     if not any(k in path for k in keep):
