@@ -101,6 +101,7 @@ The reveal explains the dark patterns, attention cost, fictional Sam and scripte
 These go beyond the Figma prototype and live only in the app (`mobile/`):
 
 - **Exit survey (07) is a real form.** Answers stay while you move between screens. Submit decides the branch: a rejectable reason opens its rejection screen and is then greyed out as "Not accepted", "Other" needs the 5-word script (07A), a rating below 7 or "None of them" goes to 07B, and missing answers show inline errors. "CANCEL" must be typed exactly, in capitals. 07D reads back the answers you gave.
+- **Hidden counter.** The time and revenue counter is no longer in the header. It keeps running out of sight and is revealed on 11 ("We were counting the whole time").
 - **Progress bar** under the goal strip, from the step number (n / 12).
 - **Locked chats.** In Messages, every match except Sam opens "Replies are Premium" (`LOCKED`), which pushes towards KEEP.
 - **Personal reveal.** 11 shows your own taps, screens seen, times kept and ads opened, and the bingo ticks only the patterns you actually ran into. KEEP counts how often you were kept. 12A compares one tap with the taps you needed.

@@ -620,6 +620,7 @@ const list: Screen[] = [
     crumbs: [c('Profile', 'P0'), c('Debrief')],
     exitTo: '12',
     blocks: [
+      { t: 'text', tone: 'muted', text: 'We were counting the whole time. You just couldn’t see it.' },
       { t: 'stats' },
       { t: 'journey' },
       { t: 'heading', text: 'YOUR DARK PATTERN BINGO' },

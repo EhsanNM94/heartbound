@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatClock, formatMoney, useSession } from '../session';
 import { colors, fonts, radius, type } from '../theme';
 import type { Crumb, Screen, Target } from '../data/types';
 import { Icon, IconName } from './Icon';
@@ -9,9 +8,9 @@ import { Raised } from './ui';
 
 /**
  * The mobile app shell from the "Mobile · … · 430 × 932" frames:
- * header, time & revenue counter, breadcrumb, scrollable content and the
+ * header, breadcrumb, scrollable content and the
  * fixed four-tab bottom navigation. The introduction uses a lighter shell
- * with no counter and no tabs.
+ * with no tabs. Time and revenue are not shown while playing; the reveal (11) shows them.
  */
 export function Shell({ screen, go, children }: { screen: Screen; go: (to: Target) => void; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -59,7 +58,7 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
         )}
       </View>
 
-      <TimeAndRevenue />
+      {/* Time and revenue stay hidden while you play; they are revealed on the final screen (11). */}
 
       {screen.crumbs.length > 0 && <Breadcrumb crumbs={screen.crumbs} go={go} />}
 
@@ -68,22 +67,6 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
       </ScrollView>
 
       <BottomTabs screen={screen} go={go} bottomInset={insets.bottom} />
-    </View>
-  );
-}
-
-function TimeAndRevenue() {
-  const { elapsed, revenue, stopped } = useSession();
-  return (
-    <View style={styles.counter}>
-      <View style={styles.elapsed}>
-        <Icon name="clock" size={20} color={colors.white} />
-        <Text style={[type.body, { color: colors.white, fontVariant: ['tabular-nums'] }]}>{formatClock(elapsed)}</Text>
-      </View>
-      <View style={styles.revenue}>
-        <Text style={[type.caption, { color: colors.yellow }]}>{stopped ? 'COUNTER STOPPED' : 'COMPANY EARNED'}</Text>
-        <Text style={[styles.revenueValue, { fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue)}</Text>
-      </View>
     </View>
   );
 }
@@ -167,31 +150,6 @@ const styles = StyleSheet.create({
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   prefs: { width: 40, height: 40, borderRadius: radius[12], backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral },
-  counter: {
-    marginTop: 8,
-    marginHorizontal: 16,
-    height: 44,
-    borderWidth: 1,
-    borderColor: colors.muted,
-    borderRadius: radius[20],
-    paddingLeft: 12,
-    paddingRight: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  elapsed: { flexDirection: 'row', alignItems: 'center', gap: 6, width: 84 },
-  revenue: {
-    flex: 1,
-    height: 36,
-    backgroundColor: colors.black,
-    borderRadius: radius[24],
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  revenueValue: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.yellow },
   crumbs: {
     height: 44,
     marginTop: 8,
