@@ -55,7 +55,8 @@ export function ScreenView({ screen }: { screen: Screen }) {
   const [stepNumber, chapter] = (screen.step ?? '').split('·').map((part) => part.trim());
   const chapterNo = parseInt(stepNumber ?? '', 10);
   // Steps 01-10 (and the profile) are the cancellation itself; 11-12 are the debrief.
-  const goal = !chapterNo || chapterNo <= 10 ? 'YOUR GOAL · CANCEL YOUR SUBSCRIPTION' : 'DEBRIEF · THE EXPERIENCE IS OVER';
+  const goal =
+    screen.id === 'DONE' ? 'GOAL REACHED · SUBSCRIPTION CANCELLED' : !chapterNo || chapterNo <= 10 ? 'YOUR GOAL · CANCEL YOUR SUBSCRIPTION' : 'DEBRIEF · THE EXPERIENCE IS OVER';
   // One label above the title at most: a tag, an explicit kicker, or the chapter name.
   const kicker = screen.pill ? undefined : screen.kicker ?? chapter;
 

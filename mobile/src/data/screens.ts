@@ -604,12 +604,28 @@ const list: Screen[] = [
     blocks: [
       { t: 'box', color: 'lavender', title: 'Your choice. Eventually.', body: 'Thank you for the attention. Literally.' },
       { t: 'check', label: 'Keep my subscription active.', checked: false, to: '10A' },
-      { t: 'button', label: 'Cancel my subscription', to: '11', variant: 'white' },
+      { t: 'button', label: 'Cancel my subscription', to: 'DONE', variant: 'white' },
       { t: 'button', label: 'Actually, keep Premium', to: 'KEEP', variant: 'link' },
       { t: 'text', tone: 'small', text: 'This button is finally enabled.' },
     ],
   },
 
+  {
+    id: 'DONE',
+    stopsCounter: true,
+    step: '10 / 12  ·  CANCELLED',
+    kicker: 'FINAL CANCELLATION',
+    title: 'Subscription cancelled.',
+    subtitle: 'For real this time. We checked twice, reluctantly.',
+    crumbs: [c('Settings', '10'), c('Cancelled')],
+    blocks: [
+      { t: 'success', text: 'Heartbound Premium has ended. No further charges.' },
+      { t: 'heading', text: 'WE WERE COUNTING THE WHOLE TIME' },
+      { t: 'finalCount' },
+      { t: 'reference', label: 'REAL CANCELLATION REFERENCE', code: 'CXL-482113' },
+      { t: 'button', label: 'See what it really cost you', to: '11', variant: 'white' },
+    ],
+  },
   // ───────────── Chapter 11 · Reveal the attention economy ─────────────
   {
     id: '11',
@@ -621,7 +637,6 @@ const list: Screen[] = [
     crumbs: [c('Profile', 'P0'), c('Debrief')],
     exitTo: '12',
     blocks: [
-      { t: 'text', tone: 'muted', text: 'We were counting the whole time. You just couldn’t see it.' },
       { t: 'stats' },
       { t: 'journey' },
       { t: 'heading', text: 'YOUR DARK PATTERN BINGO' },

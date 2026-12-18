@@ -340,6 +340,9 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
     case 'ad':
       return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} />;
 
+    case 'finalCount':
+      return <FinalCount />;
+
     case 'fullAd':
       return <FullAd go={go} />;
 
@@ -558,6 +561,38 @@ function Compare() {
         <Text style={[type.caption, { color: colors.black }]}>HEARTBOUND’S WAY</Text>
         <Text style={[type.name, { color: colors.black }]}>{revealTaps ?? '–'} taps</Text>
         <Text style={[type.caption, { color: colors.black }]}>{formatLong(elapsed)}</Text>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * DONE: the final cancellation. The hidden counter stops here and its two
+ * numbers count up from zero, so you finally see what the whole time cost.
+ */
+function FinalCount() {
+  const { elapsed, revenue, revealTaps, taps } = useSession();
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const id = setInterval(() => {
+      const k = Math.min(1, (Date.now() - start) / 1600);
+      setP(1 - Math.pow(1 - k, 3));
+      if (k >= 1) clearInterval(id);
+    }, 30);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={[styles.box, styles.stat, { backgroundColor: colors.lavender }]}>
+        <Text style={[type.caption, { color: colors.black }]}>TIME IT TOOK YOU TO LEAVE</Text>
+        <Text style={[styles.serif, { color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatLong(Math.round(elapsed * p))}</Text>
+        <Text style={[type.small, { color: colors.black }]}>{revealTaps ?? taps} {(revealTaps ?? taps) === 1 ? 'tap' : 'taps'}. A fair app needs one.</Text>
+      </View>
+      <View style={[styles.box, styles.stat, { backgroundColor: colors.yellow }]}>
+        <Text style={[type.caption, { color: colors.black }]}>WHAT HEARTBOUND EARNED MEANWHILE</Text>
+        <Text style={[styles.serif, { color: colors.black, fontVariant: ['tabular-nums'] }]}>{formatMoney(revenue * p)}</Text>
+        <Text style={[type.small, { color: colors.black }]}>From your attention alone. Simulated, but not by much.</Text>
       </View>
     </View>
   );

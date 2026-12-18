@@ -5,6 +5,9 @@ import type { ScreenId, Target } from './data/types';
 import { useSession } from './session';
 import { useSurvey } from './survey';
 
+/** Direction of the last navigation, so a screen can slide in from the right side. */
+export let navDirection: 'forward' | 'back' = 'forward';
+
 export const hrefFor = (id: ScreenId) => `/screen/${id}` as const;
 
 /** The navigator the screens use: Expo Router in the app, an in-memory stack in the single-file web build. */
@@ -48,6 +51,7 @@ export function useGo(currentId?: ScreenId) {
     (to: Target | undefined) => {
       if (!to) return;
       tap();
+      navDirection = to === 'back' ? 'back' : 'forward';
       if (to === 'back') {
         nav.back();
         return;

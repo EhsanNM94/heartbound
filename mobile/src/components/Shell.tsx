@@ -1,5 +1,6 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { navDirection } from '../navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, radius, type } from '../theme';
 import type { Crumb, Screen, Target } from '../data/types';
@@ -26,7 +27,7 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
         </View>
         <Breadcrumb crumbs={screen.crumbs} go={go} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
-          {children}
+          <Enter>{children}</Enter>
         </ScrollView>
       </View>
     );
@@ -68,11 +69,35 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
       {screen.crumbs.length > 0 && <Breadcrumb crumbs={screen.crumbs} go={go} />}
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {children}
+        <Enter>{children}</Enter>
       </ScrollView>
 
       <BottomTabs screen={screen} go={go} bottomInset={insets.bottom} />
     </View>
+  );
+}
+
+/**
+ * Screen transition: the content glides in from the side you are moving
+ * towards (right when going forward, left when going back) and fades up,
+ * while the header, breadcrumb and tabs stay put like a native app.
+ */
+function Enter({ children }: { children: React.ReactNode }) {
+  const t = useRef(new Animated.Value(0)).current;
+  const from = useRef(navDirection === 'back' ? -28 : 28).current;
+  useEffect(() => {
+    Animated.timing(t, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [t]);
+  return (
+    <Animated.View
+      style={{
+        gap: 12,
+        opacity: t.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0.85, 1] }),
+        transform: [{ translateX: t.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
