@@ -25,7 +25,7 @@ export function Shell({ screen, go, children }: { screen: Screen; go: (to: Targe
           </Text>
           <Text style={[type.caption, { color: colors.muted, textAlign: 'right', fontSize: 11, lineHeight: 14 }]}>A CRITICAL{'\n'}DESIGN EXPERIENCE</Text>
         </View>
-        <Breadcrumb crumbs={screen.crumbs} go={go} />
+        <Breadcrumb crumbs={screen.crumbs} go={go} back={false} />
         <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
           <Enter>{children}</Enter>
         </ScrollView>
@@ -112,11 +112,18 @@ function Enter({ children }: { children: React.ReactNode }) {
  * jump back to, then the current location in bold and underlined. The current
  * item has no fill, so it doesn't read as a button.
  */
-function Breadcrumb({ crumbs, go }: { crumbs: Crumb[]; go: (to: Target) => void }) {
+function Breadcrumb({ crumbs, go, back = true }: { crumbs: Crumb[]; go: (to: Target) => void; back?: boolean }) {
   const parents = crumbs.slice(0, -1);
   const current = crumbs[crumbs.length - 1];
   return (
     <View style={styles.crumbs} accessibilityRole="toolbar" accessibilityLabel="Breadcrumb">
+      {back && (
+        // Back to the previous step, like a native back button.
+        <Pressable onPress={() => go('back')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Back to the previous step" style={({ pressed }) => [styles.back, pressed && { opacity: 0.5 }]}>
+          <Icon name="back" size={16} color={colors.white} strokeWidth={2.6} />
+          <Text style={[type.caption, { color: colors.white, fontFamily: fonts.bold }]}>Back</Text>
+        </Pressable>
+      )}
       {parents.map((p) => (
         <React.Fragment key={p.label}>
           <Pressable
@@ -186,6 +193,7 @@ const styles = StyleSheet.create({
   bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   prefs: { width: 40, height: 40, borderRadius: radius[12], backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   bellDot: { position: 'absolute', top: 10, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral },
+  back: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 10, marginRight: 2, borderRightWidth: 1, borderRightColor: colors.line, height: 24 },
   crumbs: {
     height: 44,
     marginTop: 8,
@@ -194,7 +202,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius[12],
     backgroundColor: colors.black,
-    paddingLeft: 12,
+    paddingLeft: 8,
     paddingRight: 5,
     flexDirection: 'row',
     alignItems: 'center',

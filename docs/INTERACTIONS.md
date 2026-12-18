@@ -103,6 +103,9 @@ These go beyond the Figma prototype and live only in the app (`mobile/`):
 - **No scrolling.** Every screen fits a 390 × 844 phone without scrolling. "Exit experience" moved into the header, the always-on sponsored card was dropped (ads stay inline, slim), the survey shows one question per screen, calls collapse to one line when they end, and long copy was shortened.
 
 - **Exit survey (07) is a real form.** Answers stay while you move between screens. Submit decides the branch: a rejectable reason opens its rejection screen and is then greyed out as "Not accepted", "Other" needs the 5-word script (07A), a rating below 7 or "None of them" goes to 07B, and missing answers show inline errors. "CANCEL" must be typed exactly, in capitals. 07D reads back the answers you gave.
+- **Typing with the device keyboard.** 07A uses a real text field and the phone's own keyboard; each character typed still reveals the next character of the script, Backspace removes one.
+- **Clearer ending.** A "Subscription" status row (Processing / Active / Cancelled) appears on 09, 09A, 10, 10A, 10C and DONE. 09A looks like a real email and says plainly that nothing was cancelled and where the cancel option moved. Settings steps are labelled Step 1–3 of 3.
+- **Back button.** Every screen with a breadcrumb has a "Back" control at its left, going to the previous step.
 - **Hidden counter and final cancellation.** The time and revenue counter is no longer in the header. It keeps running out of sight. 10C "Cancel my subscription" now leads to a real final cancellation (`DONE`): the counter stops and the time and money count up from zero, then "See what it really cost you" opens the reveal (11).
 - **Screen transitions.** Content slides in from the right when moving forward and from the left when going back, with a short fade; header, breadcrumb and tabs stay still.
 - **Progress bar** under the goal strip, from the step number (n / 12).

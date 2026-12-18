@@ -28,7 +28,7 @@ export type Target =
   /** Clears every survey answer, not only the explanation. */
   | { resetAll: true; to: ScreenId };
 
-export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard' | 'adCancelco' | 'adGhostly' | 'adLoneli' | 'adRebound';
+export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'samWide' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard' | 'adCancelco' | 'adGhostly' | 'adLoneli' | 'adRebound';
 
 export type BoxColor = 'yellow' | 'lavender' | 'pale' | 'coral' | 'white' | 'black';
 
@@ -65,13 +65,15 @@ export type Block =
   | { t: 'ad'; ad: AdId; kicker?: string }
   | { t: 'fullAd' }
   | { t: 'finalCount' }
+  /** Where your subscription really stands, so the last steps are easy to follow. */
+  | { t: 'status'; state: 'active' | 'processing' | 'cancelled'; note?: string }
   | { t: 'call'; number: string; outcome: string; outcomeDetail: string; ringFor?: number; onHold?: boolean; then: Block[] }
   | { t: 'wrapped'; bingo: { label: string; seenOn: ScreenId[] }[] }
   | { t: 'surveySummary' }
   | { t: 'compare' }
   | { t: 'keptCount' }
   | { t: 'callout'; title: string; body: string }
-  | { t: 'email'; from: string; subject: string }
+  | { t: 'email'; from: string; subject: string; body?: string }
   | { t: 'image'; image: ImageKey }
   | { t: 'gate'; seconds: number; to: ScreenId }
   | { t: 'reference'; label: string; code: string }

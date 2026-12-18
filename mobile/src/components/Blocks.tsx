@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { images } from '../images';
 import { formatClock, formatLong, formatMoney, useSession } from '../session';
 import { useSurvey, WORDS_REQUIRED } from '../survey';
@@ -226,7 +226,7 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
     case 'samProfile':
       return (
         <View style={{ gap: 12 }}>
-          <Image source={images.sam} style={styles.samPhoto} accessibilityLabel="Sam" />
+          <Image source={images.samWide} style={styles.samPhoto} resizeMode="cover" accessibilityLabel="Sam" />
           <View style={styles.wrapRow}>
             <Pill label="3 km away" />
             <Pill label="Night owl" />
@@ -285,9 +285,19 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'email':
       return (
-        <View style={[styles.box, { backgroundColor: colors.lavender }]}>
-          <Text style={[type.caption, { color: '#3f3f46' }]}>FROM  {block.from}</Text>
-          <Text style={[type.label, { fontSize: 18, lineHeight: 24, color: colors.black }]}>SUBJECT  {block.subject}</Text>
+        // Looks like an email in your inbox: sender, subject, then the message itself.
+        <View style={[styles.box, { backgroundColor: colors.white, gap: 8 }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={styles.mailIcon}>
+              <Icon name="mail" size={18} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[type.labelSmall, { color: colors.black }]}>{block.from}</Text>
+              <Text style={[type.caption, { color: colors.muted }]}>to Alex · just now</Text>
+            </View>
+          </View>
+          <Text style={[type.label, { color: colors.black }]}>{block.subject}</Text>
+          {!!block.body && <Text style={[type.body, { color: colors.black }]}>{block.body}</Text>}
         </View>
       );
 
@@ -352,6 +362,22 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
           ))}
         </PhoneCall>
       );
+
+    case 'status': {
+      const st = {
+        active: { label: 'Active', dot: '#16a34a' },
+        processing: { label: 'Processing…', dot: colors.yellow },
+        cancelled: { label: 'Cancelled', dot: colors.black },
+      }[block.state];
+      return (
+        <View style={styles.status} accessibilityLabel={`Subscription status: ${st.label}`}>
+          <View style={[styles.statusDot, { backgroundColor: st.dot }]} />
+          <Text style={[type.caption, { color: colors.muted }]}>SUBSCRIPTION</Text>
+          <Text style={[type.labelSmall, { color: colors.black, flex: 1 }]}>{st.label}</Text>
+          {!!block.note && <Text style={[type.caption, { color: colors.muted }]}>{block.note}</Text>}
+        </View>
+      );
+    }
 
     case 'finalCount':
       return <FinalCount />;
@@ -686,66 +712,41 @@ function ProfileCardBody({ go }: { go: Go }) {
   );
 }
 
-const KEY_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-
 /**
- * 07A: the prototype's onscreen keyboard. Every letter or Space reveals the next
- * character of Heartbound's own 5-word script; Delete removes one. On the web
- * (and with a hardware keyboard) letter, number and punctuation keys work too.
+ * 07A: the user types with the phone's own keyboard, but every character they
+ * enter only reveals the next character of Heartbound's 5-word script;
+ * deleting removes one. Whatever you type, the text says what we want.
  */
 function ScriptedKeyboard({ go }: { go: Go }) {
   const survey = useSurvey();
   const { type: reveal, erase } = survey;
 
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Backspace' || e.key === 'Delete') {
-        e.preventDefault();
-        erase();
-      } else if (e.key.length === 1) {
-        e.preventDefault();
-        reveal();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [reveal, erase]);
+  const onChange = (next: string) => {
+    const diff = next.length - survey.text.length;
+    for (let i = 0; i < diff; i++) reveal();
+    for (let i = 0; i < -diff; i++) erase();
+  };
 
   return (
     <View style={{ gap: 10 }}>
       <Text style={[type.label, { color: colors.black }]}>Your reason · at least {WORDS_REQUIRED} words</Text>
-      <View style={styles.textArea} accessibilityLabel="Your reason" accessibilityHint="Each key reveals the next word of a prewritten script">
-        <Text style={[type.body, { color: colors.black }]}>
-          {survey.text}
-          <Text style={{ color: colors.lavender }}>|</Text>
-        </Text>
-      </View>
+      <TextInput
+        value={survey.text}
+        onChangeText={onChange}
+        multiline
+        autoFocus
+        autoCorrect={false}
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="Tell us why you want to leave. Make it heartfelt."
+        placeholderTextColor={colors.muted}
+        accessibilityLabel="Your reason"
+        style={[styles.textArea, type.body, { color: colors.black, textAlignVertical: 'top' }]}
+      />
       <Text style={[type.caption, { color: colors.muted }]}>
         {survey.words} / {WORDS_REQUIRED} words
       </Text>
       {!!survey.validation && <Text style={[type.small, { color: '#be123c' }]}>{survey.validation}</Text>}
-
-      <View style={styles.keys}>
-        {KEY_ROWS.map((row) => (
-          <View key={row} style={styles.keyRow}>
-            {row.split('').map((k) => (
-              <Pressable key={k} onPress={reveal} accessibilityRole="keyboardkey" accessibilityLabel={k} style={({ pressed }) => [styles.key, pressed && { backgroundColor: colors.lavender }]}>
-                <Text style={[type.labelSmall, { color: colors.black }]}>{k}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          <Pressable onPress={reveal} accessibilityRole="keyboardkey" style={({ pressed }) => [styles.wideKey, { flex: 2.8 }, pressed && { backgroundColor: colors.lavender }]}>
-            <Text style={[type.labelSmall, { color: colors.black }]}>Space</Text>
-          </Pressable>
-          <Pressable onPress={erase} accessibilityRole="keyboardkey" style={({ pressed }) => [styles.wideKey, { flex: 1 }, pressed && { backgroundColor: colors.lavender }]}>
-            <Text style={[type.labelSmall, { color: colors.black }]}>Delete</Text>
-          </Pressable>
-        </View>
-      </View>
 
       {survey.complete ? (
         <Button label="Save and return to the survey" variant="yellow" onPress={() => go('07')} />
@@ -919,28 +920,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     padding: 12,
   },
-  keys: { gap: 6 },
-  keyRow: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  key: {
-    flex: 1,
-    maxWidth: 34,
-    height: 34,
-    borderWidth: 2,
-    borderColor: colors.black,
-    borderRadius: 17,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wideKey: {
-    height: 36,
-    borderWidth: 2,
-    borderColor: colors.black,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  mailIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.pale, alignItems: 'center', justifyContent: 'center' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: radius[12], backgroundColor: colors.white },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
   mission: { backgroundColor: colors.paper, borderRadius: radius[24], padding: 20, gap: 14 },
   plan: { backgroundColor: colors.black, borderRadius: radius[20], padding: 16, gap: 8 },
   hint: { backgroundColor: colors.yellow, borderRadius: radius[12], padding: 12, gap: 6 },
