@@ -9,8 +9,9 @@ import { Button, Pill, Raised } from './ui';
 type Go = (to: Target | undefined) => void;
 
 /*
- * Discovery (Figma D0 · D0P · D0L · D1 · D1P · D1L · DE): a two-card demo deck,
- * Maya then Luca. Drag left or tap ✕ to pass, drag right or tap ♥ to like,
+ * Discovery (Figma D0 · D0P · D0L · D1 · D1P · D1L · DE): the demo deck. Figma
+ * has Maya then Luca; Sam and Leo were added after them (Anastasia, 2026-12-18).
+ * Nina and Jules exist only as small inbox thumbnails, too low-res for a card. Drag left or tap ✕ to pass, drag right or tap ♥ to like,
  * reset in the middle. After the last card the deck shows its completion state.
  * Progress is kept for the session, so the Discover tab returns to where you
  * left off (the prototype's conditional on the deck variables).
@@ -21,6 +22,8 @@ type Person = { name: string; image: ImageKey; distance: string; bio: string; ta
 const PEOPLE: Person[] = [
   { name: 'Maya, 27', image: 'maya', distance: '2 km away', bio: 'Coffee walks, bad jokes, good company.', tags: ['Art', 'Coffee', 'City walks'] },
   { name: 'Luca, 29', image: 'luca', distance: '3 km away', bio: 'Good food, live music, spontaneous plans.', tags: ['Cooking', 'Music', 'City walks'] },
+  { name: 'Sam, 29', image: 'samCard', distance: '1 km away', bio: 'Your obscure favorite band. Hates cilantro, just like you.', tags: ['Night owl', 'Music', 'Cabins'] },
+  { name: 'Leo, 31', image: 'leoCard', distance: '4 km away', bio: 'Owns a record player. Has never used it.', tags: ['Architecture', 'Vinyl', 'Coffee'] },
 ];
 
 /* Session store for the deck (index, likes, passes). */

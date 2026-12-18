@@ -12,4 +12,7 @@ export const images: Record<ImageKey, ImageSourcePropType> = {
   luca: require('../assets/images/luca.jpg'),
   nina: require('../assets/images/nina.png'),
   jules: require('../assets/images/jules.png'),
+  // Discovery card crops (faces kept in frame).
+  samCard: require('../assets/images/sam-card.jpg'),
+  leoCard: require('../assets/images/leo-card.jpg'),
 };
