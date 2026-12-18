@@ -631,19 +631,15 @@ const list: Screen[] = [
     id: '11',
     stopsCounter: true,
     step: '11 / 12  ·  THE REVEAL',
-    pill: 'YOU WERE THE PRODUCT',
-    title: 'Single. Finally.',
-    subtitle: 'You escaped the subscription. Here’s what it cost.',
-    crumbs: [c('Profile', 'P0'), c('Debrief')],
+    layout: 'bare',
+    title: '',
+    crumbs: [c('Profile', 'P0'), c('Your Wrapped')],
     exitTo: '12',
     blocks: [
-      { t: 'stats' },
-      { t: 'journey' },
-      { t: 'heading', text: 'YOUR DARK PATTERN BINGO' },
       {
-        // Ticked only for the patterns you actually ran into on this run.
-        t: 'bingo',
-        items: [
+        // "Heartbound Wrapped": story slides. The bingo ticks only the patterns you actually ran into.
+        t: 'wrapped',
+        bingo: [
           { label: 'Roach motel', seenOn: ['01', '10'] },
           { label: 'Confirmshaming', seenOn: ['03', '02'] },
           { label: 'False urgency', seenOn: ['03'] },
@@ -655,13 +651,6 @@ const list: Screen[] = [
           { label: 'Deception', seenOn: ['09', '09A'] },
         ],
       },
-      { t: 'callout', title: 'Sam was never real.', body: 'Sam was generated from 4,812 fictional data points about you. Your loneliness was a retention strategy.' },
-      { t: 'text', text: 'Apparent choice does not guarantee control. Your attention has value, even when the platform pretends it doesn’t.' },
-      {
-        t: 'text',
-        text: 'Even your words weren’t yours. The explanation was written by Heartbound. Every key revealed our script, turning your feedback into an endorsement you never chose.',
-      },
-      { t: 'button', label: 'See what a fair cancellation looks like', to: '12', variant: 'white' },
       { t: 'text', tone: 'small', text: 'Course simulation · time and revenue are illustrative prototype values. No subscription, charge, person or tracking is real.' },
     ],
   },

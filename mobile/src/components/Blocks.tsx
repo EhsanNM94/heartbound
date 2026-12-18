@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { DiscoveryDeck } from './Discovery';
 import { Inbox } from './Inbox';
 import { FullAd, openAd, resetAds, SponsoredCard, useAdsOpened } from './Ads';
+import { Wrapped } from './Wrapped';
 import { SurveyForm, SurveySummary } from './SurveyForm';
 import { LiveChat, TypingDots } from './Interactive';
 import { Button, Pill, Raised } from './ui';
@@ -339,6 +340,9 @@ export function BlockView({ block, go }: { block: Block; go: Go }) {
 
     case 'ad':
       return <SponsoredCard ad={block.ad} go={go} kicker={block.kicker} />;
+
+    case 'wrapped':
+      return <Wrapped bingo={block.bingo} go={go} />;
 
     case 'finalCount':
       return <FinalCount />;

@@ -39,12 +39,14 @@ export function ScreenView({ screen }: { screen: Screen }) {
             YOUR GOAL · CANCEL YOUR SUBSCRIPTION
           </Text>
         )}
-        <View style={{ gap: 2 }}>
-          <Text style={[type.title, { fontSize: 34, lineHeight: 40, color: colors.white }]} accessibilityRole="header">
-            {screen.title}
-          </Text>
-          {!!screen.subtitle && <Text style={[type.body, { color: colors.white }]}>{screen.subtitle}</Text>}
-        </View>
+        {!!screen.title && (
+          <View style={{ gap: 2 }}>
+            <Text style={[type.title, { fontSize: 34, lineHeight: 40, color: colors.white }]} accessibilityRole="header">
+              {screen.title}
+            </Text>
+            {!!screen.subtitle && <Text style={[type.body, { color: colors.white }]}>{screen.subtitle}</Text>}
+          </View>
+        )}
         {screen.blocks.map((block, i) => (
           <BlockView key={i} block={block} go={go} />
         ))}
