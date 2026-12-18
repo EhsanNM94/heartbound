@@ -28,6 +28,8 @@ type Ad = {
   ink: string;
   icon?: IconName;
   photo?: ImageKey;
+  /** Logos are shown whole on their own background colour instead of cropped. */
+  logo?: string;
 };
 
 export const ADS: Record<AdId, Ad> = {
@@ -53,7 +55,8 @@ export const ADS: Record<AdId, Ad> = {
     why: 'You tried to leave. People who leave like to hide.',
     bg: colors.black,
     ink: colors.white,
-    icon: 'ghost',
+    photo: 'adGhostly',
+    logo: '#04070f',
   },
   rebound: {
     brand: 'Rebound Coffee Co.',
@@ -65,7 +68,8 @@ export const ADS: Record<AdId, Ad> = {
     why: 'Your messages mention “coffee” 3 times.',
     bg: colors.coral,
     ink: colors.black,
-    icon: 'cup',
+    photo: 'adRebound',
+    logo: '#f1ead8',
   },
   loneli: {
     brand: 'Loneli',
@@ -77,7 +81,7 @@ export const ADS: Record<AdId, Ad> = {
     why: 'Your status changed to “cancelling”.',
     bg: colors.pale,
     ink: colors.black,
-    icon: 'heart',
+    photo: 'adLoneli',
   },
   cancelco: {
     brand: 'CancelCo',
@@ -89,7 +93,8 @@ export const ADS: Record<AdId, Ad> = {
     why: 'You have been on a cancellation page for a while.',
     bg: colors.yellow,
     ink: colors.black,
-    icon: 'x',
+    photo: 'adCancelco',
+    logo: '#ffffff',
   },
 };
 
@@ -132,6 +137,12 @@ export function adForScreen(id: ScreenId): AdId {
 
 /** The ad's picture: a photo, or a flat illustration from the icon set. */
 function AdArt({ ad, size }: { ad: Ad; size: number }) {
+  if (ad.photo && ad.logo)
+    return (
+      <View style={[styles.art, { height: size, backgroundColor: ad.logo, borderRadius: radius[12] }]}>
+        <Image source={images[ad.photo]} style={{ width: '100%', height: size }} resizeMode="contain" />
+      </View>
+    );
   if (ad.photo) return <Image source={images[ad.photo]} style={{ width: '100%', height: size, borderRadius: radius[12] }} resizeMode="cover" />;
   const fg = ad.bg === colors.black ? colors.yellow : colors.black;
   return (

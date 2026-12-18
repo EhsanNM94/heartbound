@@ -28,7 +28,7 @@ export type Target =
   /** Clears every survey answer, not only the explanation. */
   | { resetAll: true; to: ScreenId };
 
-export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard';
+export type ImageKey = 'alex' | 'sam' | 'leo' | 'leoWide' | 'cat' | 'maya' | 'luca' | 'nina' | 'jules' | 'samCard' | 'leoCard' | 'sofiaCard' | 'elenaCard' | 'jonasCard' | 'adCancelco' | 'adGhostly' | 'adLoneli' | 'adRebound';
 
 export type BoxColor = 'yellow' | 'lavender' | 'pale' | 'coral' | 'white' | 'black';
 
